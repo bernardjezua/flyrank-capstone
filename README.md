@@ -2,27 +2,41 @@
 
 Capstone project for the FlyRank AI-assisted development track.
 
+The app is **Sprintwise**, a personal site for tracking work sprints.
+
 ## Status
 
-Setup phase. Toolchain, repo conventions and AI-assistant configuration are in place; application code comes next.
+App shell is in place: brand tokens (light and dark), wordmark, favicon, theme toggle, skip link and footer. The sprint board comes next.
 
 ## Stack
 
-- Node.js (LTS)
-- TypeScript
+- Node.js (LTS), TypeScript (strict)
+- Next.js (App Router), Tailwind CSS v4, shadcn/ui
+- react-hook-form + zod
+- Vitest + Testing Library
 - Git with Conventional Commits
 - Claude Code as the AI assistant
 
 ## Getting started
 
-Prerequisites: Node.js LTS and Git.
+Prerequisites: Node.js LTS (`nvm use` reads `.nvmrc`) and Git.
 
 ```bash
 git clone https://github.com/bernardjezua/flyrank-capstone.git
 cd flyrank-capstone
+npm install
+npm run dev
 ```
 
-Install and run instructions will be added once the app is scaffolded.
+Open http://localhost:3000.
+
+| Task | Command |
+| --- | --- |
+| Dev server | `npm run dev` |
+| Lint | `npm run lint` |
+| Typecheck | `npm run typecheck` |
+| Test | `npm test` |
+| Build | `npm run build` |
 
 ## Contributing
 

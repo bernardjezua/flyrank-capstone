@@ -1,14 +1,46 @@
 # flyrank-capstone
 
-Capstone project for the FlyRank AI-assisted development track.
+Capstone project for the FlyRank AI-assisted development track. The app is **Sprintwise**, a personal site for tracking work sprints. Mobile-first (360px and up), WCAG 2.2 AA.
 
 ## Stack
 
-- Node.js LTS, TypeScript (strict mode)
-- npm for package management
+- Node.js LTS (see `.nvmrc`), TypeScript (strict mode), npm
+- Next.js 16 (App Router, no `src/` dir), React 19
+- Tailwind CSS v4 (CSS-first config in `app/globals.css`)
+- shadcn/ui (Base UI primitives, `base-nova` style) in `components/ui/`; add components with `npx shadcn@latest add <name>`
+- `next-themes` for light/dark/system theme (class strategy)
+- react-hook-form + zod for forms
+- Vitest + Testing Library (jsdom) for tests, in `tests/`
 - Web UI follows the `modern-web` skill in `.claude/skills/modern-web/`
 
-Update this section once the framework is chosen.
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Dev server | `npm run dev` |
+| Lint | `npm run lint` |
+| Typecheck | `npm run typecheck` |
+| Test | `npm test` |
+| Build | `npm run build` |
+
+## Design tokens
+
+All tokens live in `app/globals.css` (`:root` for light, `.dark` for dark) and are exposed to Tailwind through `@theme inline`. Use the semantic Tailwind utilities (`bg-primary`, `text-muted-foreground`, `border-border`, ...).
+
+- **Surfaces and text:** `background`/`foreground`, `card`, `popover`, `muted`, `secondary` (each with `-foreground` where applicable)
+- **Brand:** `primary` (indigo), `accent` (soft teal tint), `destructive`
+- **UI chrome:** `border`, `input`, `ring` (focus outline), each at least 3:1 against `background` and `card`
+- **Board columns:** `status-backlog`, `status-todo`, `status-progress`, `status-review`, `status-done`, each with `-foreground`
+- **Type:** Geist via `next/font` (`--font-geist-sans`), fluid `--text-xs` to `--text-4xl` scale
+- **Spacing and radius:** `--spacing` (0.25rem base), `--radius` (0.5rem) with `rounded-sm` to `rounded-2xl` derived from it
+
+Contrast: text pairs must be at least 4.5:1 and UI borders/focus ring at least 3:1 in both themes. Re-check whenever a color token changes.
+
+## Rules
+
+1. **Forms use react-hook-form + zod.** Define the zod schema, infer the type from it, and link inline errors to fields with `aria-describedby`.
+2. **No hardcoded hex colors.** Use tokens only. Raw color values belong in `app/globals.css` (and the static `app/icon.svg`) and nowhere else.
+3. **Every interactive feature works by keyboard and is announced to screen readers.** Visible focus (the global `:focus-visible` ring), correct roles and labels, and an `aria-live` message for state changes that have no other announcement.
 
 ## Conventions
 
@@ -23,5 +55,5 @@ Update this section once the framework is chosen.
 ## Workflow
 
 - Work on short-lived branches off `main`; keep `main` releasable.
-- Run lint, typecheck and tests before committing (once configured).
+- Run lint, typecheck and tests before committing.
 - Keep README.md accurate when behavior or setup changes.
