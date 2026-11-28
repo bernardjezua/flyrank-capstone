@@ -21,7 +21,8 @@ export interface UseBoardStore {
   addCard(input: CardInput, column: ColumnId): string;
   updateCard(id: string, input: CardInput): void;
   deleteCard(id: string): void;
-  moveCard(id: string, toColumn: ColumnId, toIndex: number): void;
+  /** Returns false when the card was already at that position. */
+  moveCard(id: string, toColumn: ColumnId, toIndex: number): boolean;
 }
 
 /**
@@ -63,6 +64,7 @@ export function useBoardStore(
     moveCard: useCallback(
       (id, toColumn, toIndex) =>
         store.update((state) => moveCard(state, id, toColumn, toIndex)),
+
       [store],
     ),
   };
