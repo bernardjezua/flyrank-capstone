@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ThemeToggle } from "@/components/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 
 export function SiteHeader() {
@@ -10,7 +11,17 @@ export function SiteHeader() {
         <Link href="/" aria-label="Sprintwise home" className="rounded-md">
           <Wordmark />
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <nav aria-label="Main">
+            <Link
+              href="/board"
+              className={buttonVariants({ variant: "ghost", size: "lg" })}
+            >
+              Board
+            </Link>
+          </nav>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
