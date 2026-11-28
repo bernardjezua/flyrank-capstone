@@ -6,7 +6,9 @@ The app is **Sprintwise**, a personal site for tracking work sprints.
 
 ## Status
 
-App shell is in place: brand tokens (light and dark), wordmark, favicon, theme toggle, skip link and footer. The sprint board comes next.
+App shell is in place: brand tokens (light and dark), wordmark, favicon, theme toggle, skip link and footer.
+
+The sprint board lives at `/board`: five columns (Backlog, To do, In progress, Review, Done) with add, edit, delete and move for cards. Cards move by drag and drop (pointer or keyboard) or from each card's menu ("Move to <column>", "Move up", "Move down"), and every move is announced to screen readers. Cards are saved in the browser's `localStorage` behind the `BoardStorage` interface in `lib/board/types.ts`, so a backend such as Supabase can replace it later.
 
 ## Stack
 
