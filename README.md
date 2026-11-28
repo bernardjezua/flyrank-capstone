@@ -6,7 +6,9 @@ The app is **Sprintwise**, a personal site for tracking work sprints.
 
 ## Status
 
-App shell is in place: brand tokens (light and dark), wordmark, favicon, theme toggle, skip link and footer. The sprint board comes next.
+App shell is in place: brand tokens (light and dark), wordmark, favicon, theme toggle, skip link and footer.
+
+The sprint board lives at `/board`: five columns (Backlog, To do, In progress, In review, Done), an add-task form, and keyboard-operable move and delete buttons with screen reader announcements. Tasks are saved in the browser's `localStorage`; there is no backend yet.
 
 ## Stack
 
