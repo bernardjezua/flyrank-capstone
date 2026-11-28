@@ -26,3 +26,9 @@ Thumbs.db
 
 # Claude Code local-only settings
 .claude/settings.local.json
+
+# TypeScript / Next.js
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+*.pem
