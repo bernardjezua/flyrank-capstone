@@ -41,6 +41,11 @@ Contrast: text pairs must be at least 4.5:1 and UI borders/focus ring at least 3
 1. **Forms use react-hook-form + zod.** Define the zod schema, infer the type from it, and link inline errors to fields with `aria-describedby`.
 2. **No hardcoded hex colors.** Use tokens only. Raw color values belong in `app/globals.css` (and the static `app/icon.svg`) and nowhere else.
 3. **Every interactive feature works by keyboard and is announced to screen readers.** Visible focus (the global `:focus-visible` ring), correct roles and labels, and an `aria-live` message for state changes that have no other announcement.
+4. **Drag and drop needs a non-drag alternative and an announcement.** Every drag interaction must also work through a keyboard-operable control (menu item or button), and its result must be announced in an `aria-live` region. Review fails if a move is possible only by dragging, or happens silently.
+5. **Board logic lives in `lib/board/` and is tested.** State changes are pure functions in `lib/board/actions.ts`; persistence goes through the `BoardStorage` interface; components never call `localStorage` (tests excepted). Every exported action and storage path has a Vitest test, including reload persistence. Review fails on `localStorage` outside `lib/board/storage.ts` or an exported action without a test.
+6. **Scroll containers are `relative`, and pages fit 360px.** Any `overflow-x-auto` or `overflow-auto` element must also be `relative`, because absolutely positioned descendants (such as `sr-only` text) otherwise escape its clipping and widen the page. Every new page must have `scrollWidth <= clientWidth` at 360px, checked in a browser.
+7. **Destructive actions confirm, then move focus somewhere real.** Deleting needs a confirmation dialog; once confirmed, focus lands on a named container with `tabIndex={-1}` (for example the column), never on `body`.
+8. **Audit shadcn components for focus.** After `npx shadcn@latest add`, search the new file for `outline-none`, `outline-hidden` and `ring-ring/50`. On any interactive element each needs a full-opacity `focus-visible` token outline in its place (3:1 contrast or better); dialog popups, which only hold focus, are exempt. Repeat the check after any `--overwrite`.
 
 ## Conventions
 
