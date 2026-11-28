@@ -30,5 +30,5 @@ Round 1: 9 files, +572, one commit, 7 tests. Round 2: 27 files plus the lockfile
 
 | | Prompting | Review and fixing | Total |
 | --- | --- | --- | --- |
-| Round 1 | [__ min] | [__ min] | [__ min] |
-| Round 2 | [__ min] | [__ min] | [__ min] |
+| Round 1 | 25 min | 15 min | 40 min |
+| Round 2 | 35 min | 25 min | 60 min |
