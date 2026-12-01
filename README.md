@@ -50,6 +50,16 @@ Copy `.env.example` to `.env.local`. Never commit real values.
 
 The app deploys to Vercel. Import the repo, keep the default Next.js settings, and add the variables above under Project Settings > Environment Variables. Every push gets a preview URL.
 
+## Branches and environments
+
+| Branch | Environment | Notes |
+| --- | --- | --- |
+| `main` | Production | Always releasable. Vercel's production branch. |
+| `staging` | Staging | Integration branch with a stable preview URL. |
+| `feat/*`, `fix/*` | Preview | Short-lived, branched off `main`. Each push gets its own preview URL. |
+
+Flow: feature branch, then a PR into `staging` for review on the staging URL, then `staging` into `main` to release.
+
 ## Contributing
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). See [CLAUDE.md](CLAUDE.md) for project conventions.
