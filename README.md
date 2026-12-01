@@ -6,7 +6,7 @@ The app is **Sprintwise**, a personal site for tracking work sprints.
 
 ## Status
 
-App shell is in place: brand tokens (light and dark), wordmark, favicon, theme toggle, skip link and footer. The sprint board comes next.
+App shell and routing are in place: brand tokens, header navigation, theme toggle and placeholder screens for the board, sprints, new sprint, sprint details, settings and a health check. The board itself comes next.
 
 ## Stack
 
@@ -37,6 +37,18 @@ Open http://localhost:3000.
 | Typecheck | `npm run typecheck` |
 | Test | `npm test` |
 | Build | `npm run build` |
+
+## Environment variables
+
+Copy `.env.example` to `.env.local`. Never commit real values.
+
+| Name | Purpose |
+| --- | --- |
+| `HEALTHCHECK_URL` | Public JSON API fetched by `/health`. Defaults to this repo's GitHub API URL. |
+
+## Deployment
+
+The app deploys to Vercel. Import the repo, keep the default Next.js settings, and add the variables above under Project Settings > Environment Variables. Every push gets a preview URL.
 
 ## Contributing
 
