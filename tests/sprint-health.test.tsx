@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { SprintHealthCard } from "@/components/chat/sprint-health-card";
+import { seedState } from "@/lib/sprint-data";
 import { createChatTools, userFacingToolError } from "@/lib/chat-tools";
 import type { SprintHealthPart } from "@/lib/chat-tools";
 import {
@@ -41,6 +42,19 @@ describe("computeSprintHealth", () => {
   it("finds a sprint by name, case-insensitively", () => {
     expect(() => computeSprintHealth(snapshot, "empty")).toThrow(/no tasks/);
     expect(() => computeSprintHealth(snapshot, "nope")).toThrow(SprintHealthError);
+  });
+
+  it("treats generic phrases as the sprint on the board", () => {
+    for (const phrase of ["current sprint", "my sprint", "the active sprint", " "]) {
+      expect(computeSprintHealth(snapshot, phrase).sprint.name).toBe("Launch");
+    }
+  });
+
+  it("accepts the app's own seed data and clips overlong text", () => {
+    const seed = seedState("2026-03-04");
+    expect(snapshotSchema.safeParse({ today: "2026-03-04", ...seed }).success).toBe(true);
+    const long = { ...snapshot, tasks: [{ ...snapshot.tasks[0], title: "x".repeat(500) }] };
+    expect(snapshotSchema.parse(long).tasks[0].title).toHaveLength(120);
   });
 
   it("has no score before the sprint starts", () => {

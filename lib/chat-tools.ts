@@ -22,7 +22,7 @@ export const sprintHealthInput = z.object({
     .string()
     .optional()
     .describe(
-      "Name of the sprint to check, as the user said it. Omit to check the sprint open on their board.",
+      "Name of the sprint to check, as the user said it. Leave it out for the current, active or this sprint, or when the user says my sprint; it is only for a sprint the user names.",
     ),
 });
 

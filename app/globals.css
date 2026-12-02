@@ -249,3 +249,11 @@ button[aria-haspopup="listbox"]:focus-visible {
   outline-offset: -1px;
   border-color: var(--ring);
 }
+
+/* The chat composer shows one line on focus: a thinner ring on the field itself.
+   The form around it keeps its resting border and does not light up as well. */
+textarea[data-slot="composer-input"]:focus-visible {
+  outline-width: 1.5px;
+  outline-offset: 0;
+  border-color: transparent;
+}
