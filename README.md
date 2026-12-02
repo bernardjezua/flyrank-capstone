@@ -97,7 +97,7 @@ Every failure in the chat has a designed state, an action and a screen-reader an
 | First run, no sprints, no saved chats | Starter prompts and a link to create a sprint |
 | A page crashes or does not exist | `app/error.tsx` (try again) and `app/not-found.tsx` |
 
-Test the failures on any preview or locally (disabled in production) by opening `/chat?sabotage=<mode>` and sending a message. Modes: `error` (503), `rate-limit` (429), `midstream` (partial reply, then an API error), `drop` (partial reply, then the connection is cut) and `bad-tool` (a tool result with the wrong shape). See [lib/chat-sabotage.ts](lib/chat-sabotage.ts); the same paths run on every commit in [tests/chat-errors.test.tsx](tests/chat-errors.test.tsx).
+Test the failures on any deployment, production included, by opening `/chat?sabotage=<mode>` and sending a message. Modes: `error` (503), `rate-limit` (429), `midstream` (partial reply, then an API error), `drop` (partial reply, then the connection is cut) and `bad-tool` (a tool result with the wrong shape). See [lib/chat-sabotage.ts](lib/chat-sabotage.ts); the same paths run on every commit in [tests/chat-errors.test.tsx](tests/chat-errors.test.tsx).
 
 ## Testing
 

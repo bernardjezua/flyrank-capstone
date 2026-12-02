@@ -18,7 +18,7 @@ import {
   CHAT_SYSTEM_PROMPT,
 } from "@/lib/chat-config";
 import { createChatTools, userFacingToolError } from "@/lib/chat-tools";
-import { parseSabotage, sabotageAllowed, sabotageResponse } from "@/lib/chat-sabotage";
+import { parseSabotage, sabotageResponse } from "@/lib/chat-sabotage";
 import { sanitizeCoachContext } from "@/lib/coach-context";
 import { getServerEnv } from "@/lib/env";
 import { snapshotSchema } from "@/lib/sprint-health";
@@ -38,9 +38,9 @@ export async function POST(req: Request) {
     return jsonError("Request body must be JSON.", 400);
   }
 
-  // Test-only failures (preview and local, never production): see lib/chat-sabotage.ts.
+  // Test-only failures, for showing the error states on any deployment: see lib/chat-sabotage.ts.
   const sabotage =
-    sabotageAllowed() && typeof body === "object" && body !== null && "sabotage" in body
+    typeof body === "object" && body !== null && "sabotage" in body
       ? parseSabotage(body.sabotage)
       : null;
   if (sabotage) return sabotageResponse(sabotage);

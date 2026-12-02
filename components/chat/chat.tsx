@@ -63,7 +63,7 @@ const SUGGESTIONS = [
 const transport = new DefaultChatTransport({
   api: "/api/chat",
   body: () => {
-    // /chat?sabotage=<mode> asks the route to fail on purpose (never in production).
+    // /chat?sabotage=<mode> asks the route to fail on purpose .
     const sabotage = new URLSearchParams(window.location.search).get("sabotage");
     const extra = sabotage ? { sabotage } : {};
     const state = getSprintwiseState();

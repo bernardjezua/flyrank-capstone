@@ -5,7 +5,9 @@ import { createUIMessageStreamResponse, type UIMessageChunk } from "ai";
  * reviewer can see each one without breaking the network by hand.
  * Trigger one by opening /chat?sabotage=<mode> and sending a message.
  *
- * Never active in production: the route checks `sabotageAllowed()` first.
+ * Active everywhere, production included, so reviewers can see the failure
+ * states on the live URL. It is harmless: a mode only makes the caller's own
+ * request fail with canned output, never reaches the model and costs nothing.
  */
 
 export const SABOTAGE_MODES = ["error", "rate-limit", "midstream", "drop", "bad-tool"] as const;
@@ -13,10 +15,6 @@ export type SabotageMode = (typeof SABOTAGE_MODES)[number];
 
 export function parseSabotage(raw: unknown): SabotageMode | null {
   return SABOTAGE_MODES.find((m) => m === raw) ?? null;
-}
-
-export function sabotageAllowed(): boolean {
-  return process.env.VERCEL_ENV !== "production";
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
