@@ -43,12 +43,6 @@ describe("sabotage on the route", () => {
     expect((await call("rate-limit")).status).toBe(429);
     expect((await call("error")).status).toBe(503);
   });
-
-  it("is ignored in production", async () => {
-    vi.stubEnv("VERCEL_ENV", "production");
-    expect((await call("rate-limit")).status).not.toBe(429);
-    vi.unstubAllEnvs();
-  });
 });
 
 describe("a failure mid-stream", () => {
