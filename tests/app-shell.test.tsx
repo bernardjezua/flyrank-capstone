@@ -7,15 +7,23 @@ import { SiteHeader } from "@/components/site-header";
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
 describe("app shell", () => {
-  it("renders a home link and an accessible theme toggle in the header", () => {
+  it("renders a home link and the main navigation in the header", () => {
     render(<SiteHeader />);
     expect(screen.getByRole("link", { name: "Sprintwise home" })).toHaveAttribute(
       "href",
       "/",
     );
+    expect(screen.getByRole("link", { name: "Chat" })).toHaveAttribute(
+      "href",
+      "/chat",
+    );
+  });
+
+  it("has no theme switcher", () => {
+    render(<SiteHeader />);
     expect(
-      screen.getByRole("button", { name: "Change theme" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "Change theme" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders a contentinfo footer", () => {

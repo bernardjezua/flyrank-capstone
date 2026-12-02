@@ -8,7 +8,7 @@ Capstone project for the FlyRank AI-assisted development track. The app is **Spr
 - Next.js 16 (App Router, no `src/` dir), React 19
 - Tailwind CSS v4 (CSS-first config in `app/globals.css`)
 - shadcn/ui (Base UI primitives, `base-nova` style) in `components/ui/`; add components with `npx shadcn@latest add <name>`
-- `next-themes` for light/dark/system theme (class strategy)
+- Light theme only (no dark mode, no theme toggle)
 - react-hook-form + zod for forms
 - Vitest + Testing Library (jsdom) for tests, in `tests/`
 - Web UI follows the `modern-web` skill in `.claude/skills/modern-web/`
@@ -25,16 +25,16 @@ Capstone project for the FlyRank AI-assisted development track. The app is **Spr
 
 ## Design tokens
 
-All tokens live in `app/globals.css` (`:root` for light, `.dark` for dark) and are exposed to Tailwind through `@theme inline`. Use the semantic Tailwind utilities (`bg-primary`, `text-muted-foreground`, `border-border`, ...).
+All tokens live in `app/globals.css` (`:root`, light only) and are exposed to Tailwind through `@theme inline`. Use the semantic Tailwind utilities (`bg-primary`, `text-muted-foreground`, `border-border`, ...).
 
 - **Surfaces and text:** `background`/`foreground`, `card`, `popover`, `muted`, `secondary` (each with `-foreground` where applicable)
-- **Brand:** `primary` (indigo), `accent` (soft teal tint), `destructive`
-- **UI chrome:** `border`, `input`, `ring` (focus outline), each at least 3:1 against `background` and `card`
+- **Brand:** `primary` (ink indigo, the single accent: primary actions and focus), `destructive`. `accent` is a neutral surface step for hover and selected rows, not a hue
+- **UI chrome:** `border`, `input`, `ring` (focus outline), each at least 3:1 against `background` and `card`. `hairline` is for decorative dividers only and is never the sole edge of a control
 - **Board columns:** `status-backlog`, `status-todo`, `status-progress`, `status-review`, `status-done`, each with `-foreground`
-- **Type:** Geist via `next/font` (`--font-geist-sans`), fluid `--text-xs` to `--text-4xl` scale
+- **Type:** Playfair Display for headings (`--font-playfair`, `font-heading`, weight 500) and Figtree for body text (`--font-figtree`) as a stand-in for Proxima Nova, which is licensed; `--font-sans` prefers a `proxima-nova` Adobe Fonts kit when one is loaded. Weights 400 and 500 only. Fluid `--text-xs` to `--text-4xl` scale
 - **Spacing and radius:** `--spacing` (0.25rem base), `--radius` (0.5rem) with `rounded-sm` to `rounded-2xl` derived from it
 
-Contrast: text pairs must be at least 4.5:1 and UI borders/focus ring at least 3:1 in both themes. Re-check whenever a color token changes.
+Contrast: text pairs must be at least 4.5:1 and UI borders/focus ring at least 3:1 in the light theme. Re-check whenever a color token changes.
 
 ## Rules
 

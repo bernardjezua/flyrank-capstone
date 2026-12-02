@@ -68,7 +68,7 @@ async function HealthReport() {
       <p role="status" className="font-medium">
         All systems operational. Data fetched successfully.
       </p>
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-border bg-card p-4 text-card-foreground sm:grid-cols-[max-content_1fr]">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4 text-card-foreground sm:grid-cols-[max-content_1fr]">
         {result.rows.map(([term, value]) => (
           <div key={term} className="contents">
             <dt className="font-medium text-muted-foreground">{term}</dt>
@@ -83,7 +83,7 @@ async function HealthReport() {
 export default function HealthPage() {
   return (
     <section className="flex max-w-prose flex-col gap-4">
-      <h1 className="text-3xl font-bold">Health check</h1>
+      <h1 className="text-4xl">Health check</h1>
       <p className="text-lg text-muted-foreground">
         Fetches live data on the server to confirm the deployment can reach the
         network and render it.

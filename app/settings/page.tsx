@@ -8,7 +8,7 @@ export default function SettingsPage() {
   return (
     <PagePlaceholder
       title="Settings"
-      description="Theme, sprint length and other preferences."
+      description="Sprint length and other preferences."
     />
   );
 }

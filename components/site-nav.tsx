@@ -16,7 +16,7 @@ const links = [
 function NavList({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main">
-      <ul className="flex flex-wrap items-center gap-1">
+      <ul className="flex flex-wrap items-center gap-0.5 sm:gap-1">
         {links.map(({ href, label }) => {
           const current =
             pathname === href || !!pathname?.startsWith(`${href}/`);
@@ -26,7 +26,7 @@ function NavList({ pathname }: { pathname: string | null }) {
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground",
+                  "inline-flex min-h-11 items-center rounded-md px-2 text-sm sm:px-3 font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
                   current && "bg-accent text-accent-foreground",
                 )}
               >

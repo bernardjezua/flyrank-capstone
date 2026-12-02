@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
  * Sprintwise design tokens. This file is the only place raw color values
  * may appear; components must use the semantic tokens below.
@@ -30,6 +28,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-hairline: var(--hairline);
 
   --color-status-backlog: var(--status-backlog);
   --color-status-backlog-foreground: var(--status-backlog-foreground);
@@ -42,8 +41,10 @@
   --color-status-done: var(--status-done);
   --color-status-done-foreground: var(--status-done-foreground);
 
-  --font-sans: var(--font-geist-sans);
-  --font-heading: var(--font-geist-sans);
+  /* Proxima Nova wins when an Adobe Fonts kit supplies it; Figtree stands in. */
+  --font-sans: "proxima-nova", var(--font-figtree), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-heading: var(--font-playfair), Georgia, serif;
 
   /* Fluid type scale (360px -> 1280px viewport) */
   --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
@@ -67,27 +68,34 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.5rem;
 
-  --background: #ffffff;
-  --foreground: #14161f;
-  --card: #ffffff;
-  --card-foreground: #14161f;
-  --popover: #ffffff;
-  --popover-foreground: #14161f;
-  --primary: #4338ca;
+  /* Warm paper ramp: surfaces, text and hairlines all come from here. */
+  --background: #faf8f4;
+  --foreground: #1b1a17;
+  --card: #fffdf9;
+  --card-foreground: #1b1a17;
+  --popover: #fffdf9;
+  --popover-foreground: #1b1a17;
+  /* Ink indigo is the single accent: primary actions and focus only. */
+  --primary: #2f3f9e;
   --primary-foreground: #ffffff;
-  --secondary: #eceef5;
-  --secondary-foreground: #14161f;
-  --muted: #f1f2f7;
-  --muted-foreground: #4b5066;
-  --accent: #e0f2ef;
-  --accent-foreground: #0b3b36;
+  --secondary: #efebe3;
+  --secondary-foreground: #1b1a17;
+  --muted: #f3f0e9;
+  --muted-foreground: #5c584f;
+  /* Neutral step for hover and selected rows. */
+  --accent: #ebe7dd;
+  --accent-foreground: #1b1a17;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --border: #868ba0;
-  --input: #868ba0;
-  --ring: #4338ca;
+  /* Component edges (inputs, buttons, cards): at least 3:1 on the surfaces. */
+  --border: #8a8478;
+  --input: #8a8478;
+  --ring: #2f3f9e;
+  /* Decorative dividers only. Never the sole edge of a control. */
+  --hairline: #e4dfd3;
 
   --status-backlog: #475569;
   --status-backlog-foreground: #ffffff;
@@ -99,39 +107,6 @@
   --status-review-foreground: #ffffff;
   --status-done: #15803d;
   --status-done-foreground: #ffffff;
-}
-
-.dark {
-  --background: #0f111a;
-  --foreground: #eceef5;
-  --card: #171a26;
-  --card-foreground: #eceef5;
-  --popover: #171a26;
-  --popover-foreground: #eceef5;
-  --primary: #9a9dfa;
-  --primary-foreground: #0f111a;
-  --secondary: #232739;
-  --secondary-foreground: #eceef5;
-  --muted: #1d2130;
-  --muted-foreground: #a3a9be;
-  --accent: #14302d;
-  --accent-foreground: #d3f1ec;
-  --destructive: #f87171;
-  --destructive-foreground: #1a0505;
-  --border: #6b7088;
-  --input: #6b7088;
-  --ring: #9a9dfa;
-
-  --status-backlog: #94a3b8;
-  --status-backlog-foreground: #0b1220;
-  --status-todo: #60a5fa;
-  --status-todo-foreground: #0b1220;
-  --status-progress: #fbbf24;
-  --status-progress-foreground: #1a1203;
-  --status-review: #c084fc;
-  --status-review-foreground: #160a24;
-  --status-done: #4ade80;
-  --status-done-foreground: #04170b;
 }
 
 @layer base {
@@ -148,7 +123,7 @@
   h1,
   h2,
   h3 {
-    @apply font-heading tracking-tight;
+    @apply font-heading font-medium;
   }
   :focus-visible {
     outline: 3px solid var(--ring);
