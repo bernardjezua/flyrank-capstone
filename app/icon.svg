@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <rect width="256" height="256" rx="56" fill="#2c3a73"/>
-  <path d="M186 64H96A32 32 0 0 0 96 128H160A32 32 0 0 1 160 192H86" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="70" cy="192" r="19" fill="#4cc9f0"/>
+  <g transform="translate(31 31) scale(0.76)">
+    <g transform="translate(18 0) skewX(-7)">
+      <line x1="76" y1="40" x2="76" y2="216" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+      <path d="M96 54H206L178 100L206 146H96Z" fill="#ffffff" stroke="#ffffff" stroke-width="16" stroke-linejoin="round"/>
+      <circle cx="76" cy="40" r="16" fill="#4cc9f0"/>
+    </g>
+  </g>
 </svg>

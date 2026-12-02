@@ -512,7 +512,7 @@ export default function Home() {
                 {included.map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                      <Check aria-hidden className="size-4" />
+                      <Check aria-hidden className="size-4 text-highlight" />
                     </span>
                     {item}
                   </li>

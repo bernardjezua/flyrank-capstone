@@ -64,7 +64,7 @@ export function SprintDetail({ id }: { id: string }) {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto grid w-full max-w-6xl gap-4 p-4 sm:p-5 lg:grid-cols-[2fr_1fr]">
+      <div className="grid w-full gap-4 p-4 sm:p-5 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-wrap items-start justify-between gap-4 lg:col-span-2">
           <div className="min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-3">

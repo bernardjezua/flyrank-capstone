@@ -236,3 +236,9 @@
 body:has([data-workspace]) > footer {
   display: none;
 }
+
+/* On workspace screens the header spans the full width, so the logo sits over
+   the sidebar and the demo button over the right edge of the working area. */
+body:has([data-workspace]) > header > div {
+  max-width: none;
+}

@@ -227,7 +227,7 @@ export function Chat({
           aria-busy={busy}
           className="h-full overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"
         >
-          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
+          <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col">
             {messages.length === 0 ? (
               <div className="my-auto flex flex-col items-center gap-5 py-4 text-center">
                 <div className="flex flex-col items-center gap-2.5">
@@ -299,7 +299,7 @@ export function Chat({
       <div className="px-4 pb-3 sm:px-6">
         <form
           onSubmit={handleSubmit}
-          className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-md"
+          className="mx-auto flex w-full max-w-5xl items-end gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-md"
         >
           <label htmlFor="chat-input" className="sr-only">
             Message to Sprintwise Coach
@@ -330,7 +330,7 @@ export function Chat({
             </Button>
           )}
         </form>
-        <p className="mx-auto mt-1.5 max-w-3xl text-center text-xs text-muted-foreground">
+        <p className="mx-auto mt-1.5 max-w-5xl text-center text-xs text-muted-foreground">
           Gemini can make mistakes. Check important info
         </p>
       </div>
