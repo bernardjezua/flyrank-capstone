@@ -1,0 +1,81 @@
+import { anthropic } from "@ai-sdk/anthropic";
+import {
+  convertToModelMessages,
+  createUIMessageStreamResponse,
+  safeValidateUIMessages,
+  streamText,
+  toUIMessageStream,
+} from "ai";
+
+import {
+  CHAT_MAX_INPUT_CHARS,
+  CHAT_MAX_MESSAGES,
+  CHAT_MAX_OUTPUT_TOKENS,
+  CHAT_MODEL,
+  CHAT_PROVIDER_OPTIONS,
+  CHAT_SYSTEM_PROMPT,
+} from "@/lib/chat-config";
+import { getServerEnv } from "@/lib/env";
+
+// Seconds. Long enough for a full reply, short enough to cap runaway cost.
+export const maxDuration = 60;
+
+function jsonError(message: string, status: number) {
+  return Response.json({ error: message }, { status });
+}
+
+export async function POST(req: Request) {
+  // The key is read on the server only. It never reaches the client bundle.
+  if (!getServerEnv().ANTHROPIC_API_KEY) {
+    return jsonError("The chat is not configured on this deployment.", 503);
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return jsonError("Request body must be JSON.", 400);
+  }
+
+  // Validate everything that crosses the boundary: shape first, then limits.
+  const rawMessages =
+    typeof body === "object" && body !== null && "messages" in body
+      ? body.messages
+      : undefined;
+  const validated = await safeValidateUIMessages({ messages: rawMessages });
+  if (!validated.success || validated.data.length === 0) {
+    return jsonError("Invalid messages.", 400);
+  }
+  const messages = validated.data;
+
+  if (messages.length > CHAT_MAX_MESSAGES) {
+    return jsonError("This conversation is too long. Start a new chat.", 413);
+  }
+  const last = messages[messages.length - 1];
+  const lastChars = last.parts.reduce(
+    (n, p) => n + (p.type === "text" ? p.text.length : 0),
+    0,
+  );
+  if (last.role !== "user" || lastChars > CHAT_MAX_INPUT_CHARS) {
+    return jsonError("Message is empty or too long.", 400);
+  }
+
+  const result = streamText({
+    model: anthropic(CHAT_MODEL),
+    instructions: CHAT_SYSTEM_PROMPT,
+    messages: await convertToModelMessages(messages),
+    maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
+    providerOptions: CHAT_PROVIDER_OPTIONS,
+    // Client pressed Stop (or left): abort the upstream call so we stop paying
+    // for tokens nobody will read.
+    abortSignal: req.signal,
+  });
+
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({
+      stream: result.stream,
+      // Never leak provider error details to the browser.
+      onError: () => "Something went wrong. Please try again.",
+    }),
+  });
+}
