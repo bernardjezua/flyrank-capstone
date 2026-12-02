@@ -1,27 +1,39 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { MobileNav, MobileNavFallback } from "@/components/mobile-nav";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 
+/**
+ * One header for every page: the same height, the same edge padding, the same
+ * links. It is full width so it lines up with the sidebars on the app screens.
+ */
 export function SiteHeader() {
   return (
-    <header className="border-b border-border">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
-        <Link
-          href="/"
-          aria-label="Sprintwise home"
-          className="order-1 rounded-md"
-        >
+    <header className="relative z-30 border-b border-hairline bg-card">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" aria-label="Sprintwise home" className="rounded-xl">
           <Wordmark />
         </Link>
-        <div className="order-2 md:order-3">
-          <ThemeToggle />
-        </div>
-        <div className="order-3 -mx-3 w-full md:order-2 md:mx-0 md:w-auto md:flex-1">
+
+        {/* From md up the links sit in the bar; below that they fold into a menu. */}
+        <div className="hidden items-center gap-4 md:flex">
           <Suspense fallback={<SiteNavFallback />}>
             <SiteNav />
+          </Suspense>
+          <Link
+            href="/chat"
+            className={buttonVariants({ variant: "highlight", size: "sm" })}
+          >
+            Try the demo
+          </Link>
+        </div>
+
+        <div className="md:hidden">
+          <Suspense fallback={<MobileNavFallback />}>
+            <MobileNav />
           </Suspense>
         </div>
       </div>

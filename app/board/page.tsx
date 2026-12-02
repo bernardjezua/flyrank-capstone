@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
-import { PagePlaceholder } from "@/components/page-placeholder";
+import { Board } from "@/components/board/board";
 
 export const metadata: Metadata = { title: "Board" };
 
 export default function BoardPage() {
   return (
-    <PagePlaceholder
-      title="Board"
-      description="Backlog, to do, in progress, review and done columns for the current sprint."
-    />
+    <>
+      <h1 className="sr-only">Board</h1>
+      <Board />
+    </>
   );
 }
