@@ -2,6 +2,7 @@ import { google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
+  isStepCount,
   safeValidateUIMessages,
   streamText,
   toUIMessageStream,
@@ -15,8 +16,10 @@ import {
   CHAT_PROVIDER_OPTIONS,
   CHAT_SYSTEM_PROMPT,
 } from "@/lib/chat-config";
+import { createChatTools, userFacingToolError } from "@/lib/chat-tools";
 import { sanitizeCoachContext } from "@/lib/coach-context";
 import { getServerEnv } from "@/lib/env";
+import { snapshotSchema } from "@/lib/sprint-health";
 
 // Seconds. Long enough for a full reply, short enough to cap runaway cost.
 export const maxDuration = 60;
@@ -55,6 +58,14 @@ export async function POST(req: Request) {
       ? sanitizeCoachContext(body.context)
       : null;
 
+  // Structured copy of the same data, for the tools to run over. Invalid or
+  // missing means "no data": the tool then says so instead of guessing.
+  const snapshot = snapshotSchema.safeParse(
+    typeof body === "object" && body !== null && "snapshot" in body
+      ? body.snapshot
+      : undefined,
+  );
+
   if (messages.length > CHAT_MAX_MESSAGES) {
     return jsonError("This conversation is too long. Start a new chat.", 413);
   }
@@ -73,6 +84,9 @@ export async function POST(req: Request) {
       ? `${CHAT_SYSTEM_PROMPT}\n\n<sprintwise-data>\n${context}\n</sprintwise-data>`
       : CHAT_SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
+    tools: createChatTools(snapshot.success ? snapshot.data : null),
+    // One step to call the tool, one to answer from its result.
+    stopWhen: isStepCount(3),
     maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
     providerOptions: CHAT_PROVIDER_OPTIONS,
     // Client pressed Stop (or left): abort the upstream call so we stop paying
@@ -85,6 +99,9 @@ export async function POST(req: Request) {
       stream: result.stream,
       // Details go to the server log only, never to the browser.
       onError: (error) => {
+        // Our own tool failures are written for the user; everything else is masked.
+        const friendly = userFacingToolError(error);
+        if (friendly) return friendly;
         console.error("[api/chat] stream error:", error);
         return "Something went wrong. Please try again.";
       },
