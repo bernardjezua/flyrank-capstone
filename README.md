@@ -83,6 +83,21 @@ Defined in [lib/chat-tools.ts](lib/chat-tools.ts); scoring logic in [lib/sprint-
 | `output-available` | score ring, stacked column bar, open tasks | what came back? |
 | `output-error` | destructive card with the reason and a retry | what went wrong? |
 
+## Failure handling
+
+Every failure in the chat has a designed state, an action and a screen-reader announcement.
+
+| Case | What the user sees |
+| --- | --- |
+| Offline, 429, 503, or the model overloaded | Alert saying what happened, plus **Retry last message** (names the message it will resend; locked while in flight) |
+| Reply fails or drops mid-stream | The partial reply stays; the alert says it was cut off |
+| Tool fails or returns a bad shape | A card-level error; the rest of the chat keeps working |
+| No answer for 10 seconds | "Still working" note next to Stop |
+| First run, no sprints, no saved chats | Starter prompts and a link to create a sprint |
+| A page crashes or does not exist | `app/error.tsx` (try again) and `app/not-found.tsx` |
+
+Test the failures on any preview or locally (disabled in production) by opening `/chat?sabotage=<mode>` and sending a message. Modes: `error` (503), `rate-limit` (429), `midstream` (partial reply, then an API error), `drop` (partial reply, then the connection is cut) and `bad-tool` (a tool result with the wrong shape). See [lib/chat-sabotage.ts](lib/chat-sabotage.ts); the same paths run on every commit in [tests/chat-errors.test.tsx](tests/chat-errors.test.tsx).
+
 ## Deployment
 
 The app deploys to Vercel. Import the repo, keep the default Next.js settings, and add the variables above under Project Settings > Environment Variables. Every push gets a preview URL.
