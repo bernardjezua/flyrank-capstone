@@ -7,8 +7,9 @@ import { SprintDetail } from "@/components/sprints/sprint-detail";
 import { SprintForm } from "@/components/sprints/sprint-form";
 import { SprintSidebar } from "@/components/sprints/sprint-sidebar";
 import { buttonVariants } from "@/components/ui/button";
+import { WorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
-import { useSprintwise } from "@/lib/sprintwise";
+import { actions, useSprintwise } from "@/lib/sprintwise";
 
 /**
  * Sprints as a workspace: the list of sprints on the left, and either one
@@ -25,9 +26,7 @@ export function SprintsWorkspace({
   const data = useSprintwise();
   if (!data) {
     return (
-      <p role="status" className="mx-auto max-w-3xl px-4 py-10 text-muted-foreground">
-        Loading your sprints…
-      </p>
+      <WorkspaceLoading label="Loading your sprints…" />
     );
   }
 
@@ -45,6 +44,7 @@ export function SprintsWorkspace({
           data={data}
           selectedId={selectedId}
           hrefFor={(sprintId) => `/sprints/${sprintId}`}
+          onSelect={actions.setActiveSprint}
           onNavigate={closeDrawer}
           footer={
             <Link href="/board" className="font-semibold underline-offset-4 hover:underline">

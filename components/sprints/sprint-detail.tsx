@@ -8,13 +8,12 @@ import { useState } from "react";
 import { DayTicks } from "@/components/day-ticks";
 import { EmptyState } from "@/components/empty-state";
 import { ProgressBar } from "@/components/progress-bar";
-import { PhaseBadge } from "@/components/sprints/phase-badge";
+import { SprintHeader } from "@/components/sprints/sprint-header";
 import { StatusDot } from "@/components/status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   addDays,
   formatRange,
-  phaseOf,
   todayIndex,
   toIso,
   weekdayShort,
@@ -53,7 +52,6 @@ export function SprintDetail({ id }: { id: string }) {
   }
 
   const today = toIso(new Date());
-  const phase = phaseOf(sprint.start, sprint.days, today);
   const progress = sprintProgress(data.tasks, sprint.id);
   const tasks = data.tasks.filter((t) => t.sprintId === sprint.id);
   const ticks = Array.from({ length: sprint.days }, (_, i) => {
@@ -63,27 +61,10 @@ export function SprintDetail({ id }: { id: string }) {
   const tickToday = todayIndex(sprint.start, sprint.days, today);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <SprintHeader data={data} sprint={sprint} current="details" />
+      <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="grid w-full gap-4 p-4 sm:p-5 lg:grid-cols-[2fr_1fr]">
-        <div className="flex flex-wrap items-start justify-between gap-4 lg:col-span-2">
-          <div className="min-w-0 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-xl">{sprint.name}</h2>
-              <PhaseBadge phase={phase} />
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {sprint.goal || "No goal set"}
-            </p>
-          </div>
-          <Link
-            href="/board"
-            onClick={() => actions.setActiveSprint(sprint.id)}
-            className={buttonVariants()}
-          >
-            Open board
-          </Link>
-        </div>
-
         <section
           aria-labelledby="schedule-heading"
           className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4"
@@ -193,6 +174,7 @@ export function SprintDetail({ id }: { id: string }) {
             </div>
           )}
         </section>
+      </div>
       </div>
     </div>
   );

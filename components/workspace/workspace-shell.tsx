@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * The app frame shared by the coach, the board and the sprints: a list on the
+ * The app frame shared by the assistant, the board and the sprints: a list on the
  * left, a large working area on the right, full height under the header.
  * On phones the list becomes a drawer opened from a bar above the content.
  */

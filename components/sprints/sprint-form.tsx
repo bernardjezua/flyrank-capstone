@@ -3,12 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { DayTicks } from "@/components/day-ticks";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input, Select, Textarea } from "@/components/ui/input";
+import { Input, Textarea } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import {
   addDays,
   endDate,
@@ -26,6 +27,8 @@ import {
   useSprintwise,
   type SprintFormValues,
 } from "@/lib/sprintwise";
+
+const LENGTH_OPTIONS = SPRINT_LENGTHS.map((d) => ({ value: d, label: `${d} days` }));
 
 /** The new-sprint form with a live preview. Lives inside the sprints workspace. */
 export function SprintForm() {
@@ -111,21 +114,27 @@ function Form({
             <Field label="Start date" error={errors.start?.message}>
               {(control) => <Input type="date" {...control} {...form.register("start")} />}
             </Field>
-            <Field
-              label="Length"
-              hint={ends ? `Ends ${ends}` : undefined}
-              error={errors.days?.message}
-            >
-              {(control) => (
-                <Select {...control} {...form.register("days")}>
-                  {SPRINT_LENGTHS.map((d) => (
-                    <option key={d} value={d}>
-                      {d} days
-                    </option>
-                  ))}
-                </Select>
+            <Controller
+              control={form.control}
+              name="days"
+              render={({ field }) => (
+                <Field
+                  label="Length"
+                  hint={ends ? `Ends ${ends}` : undefined}
+                  error={errors.days?.message}
+                >
+                  {(control) => (
+                    <Select
+                      {...control}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      options={LENGTH_OPTIONS}
+                    />
+                  )}
+                </Field>
               )}
-            </Field>
+            />
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2">

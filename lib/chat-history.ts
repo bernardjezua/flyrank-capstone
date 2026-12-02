@@ -1,7 +1,7 @@
 import type { UIMessage } from "ai";
 
 /**
- * Pure logic for the coach's conversation list. No browser APIs here, so it
+ * Pure logic for the assistant's conversation list. No browser APIs here, so it
  * runs in tests and on the server. The localStorage store lives in chat-store.ts.
  */
 

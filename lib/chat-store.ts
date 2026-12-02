@@ -32,7 +32,7 @@ function read(): ChatHistory {
         return { conversations: parsed.conversations, activeId };
       }
     }
-    // Carry over the single conversation the first version of the coach saved.
+    // Carry over the single conversation the first version of the assistant saved.
     const legacy = window.localStorage.getItem(LEGACY_KEY);
     if (legacy) {
       const messages = JSON.parse(legacy) as UIMessage[];

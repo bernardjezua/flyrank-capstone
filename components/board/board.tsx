@@ -4,21 +4,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import { EmptyState } from "@/components/empty-state";
-import { ProgressBar } from "@/components/progress-bar";
+import { SprintHeader } from "@/components/sprints/sprint-header";
 import { SprintSidebar } from "@/components/sprints/sprint-sidebar";
 import { COLUMN_TOP, StatusDot } from "@/components/status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { WorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
-import { formatRange } from "@/lib/dates";
 import {
   actions,
   nextStatus,
-  sprintProgress,
   STATUS_LABEL,
   STATUSES,
   taskFormSchema,
@@ -30,14 +30,14 @@ import {
 } from "@/lib/sprintwise";
 import { cn } from "@/lib/utils";
 
+const STATUS_OPTIONS = STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }));
+
 /** The board: your sprints on the left, five columns filling the rest. */
 export function Board() {
   const data = useSprintwise();
   if (!data) {
     return (
-      <p role="status" className="mx-auto max-w-3xl px-4 py-10 text-muted-foreground">
-        Loading your board…
-      </p>
+      <WorkspaceLoading label="Loading your board…" />
     );
   }
   return <BoardView data={data} />;
@@ -87,7 +87,6 @@ function BoardView({ data }: { data: State }) {
 function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
   const sprint = data.sprints.find((s) => s.id === sprintId)!;
   const tasks = data.tasks.filter((t) => t.sprintId === sprint.id);
-  const progress = sprintProgress(data.tasks, sprint.id);
   const [announcement, setAnnouncement] = useState("");
 
   const form = useForm<TaskFormValues>({
@@ -115,31 +114,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-3 border-b border-hairline bg-card px-4 py-3 sm:px-5">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
-            <h2 className="truncate text-xl">{sprint.name}</h2>
-            <p className="text-sm text-muted-foreground">
-              <span className="tabular-nums">{formatRange(sprint.start, sprint.days)}</span>
-              {sprint.goal && <> · {sprint.goal}</>}
-            </p>
-          </div>
-          <div className="flex w-full items-center gap-4 sm:w-auto">
-            <div className="flex min-w-40 flex-1 flex-col gap-1.5 sm:w-56 sm:flex-none">
-              <ProgressBar value={progress.percent} label="Sprint progress" />
-              <p className="text-sm font-medium tabular-nums">
-                {progress.done} of {progress.total} done
-              </p>
-            </div>
-            <Link
-              href={`/sprints/${sprint.id}`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Details
-            </Link>
-          </div>
-        </div>
-
+      <SprintHeader data={data} sprint={sprint} current="board">
         <form
           onSubmit={form.handleSubmit(addTask)}
           noValidate
@@ -155,17 +130,23 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
               />
             )}
           </Field>
-          <Field label="Column">
-            {(control) => (
-              <Select {...control} {...form.register("status")}>
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABEL[s]}
-                  </option>
-                ))}
-              </Select>
+          <Controller
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <Field label="Column">
+                {(control) => (
+                  <Select
+                    {...control}
+                    name={field.name}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    options={STATUS_OPTIONS}
+                  />
+                )}
+              </Field>
             )}
-          </Field>
+          />
           {/* Label-height spacer keeps the button level with the inputs. */}
           <div className="flex flex-col gap-1.5">
             <span aria-hidden className="hidden text-sm sm:block">
@@ -177,7 +158,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
             </Button>
           </div>
         </form>
-      </div>
+      </SprintHeader>
 
       <div
         role="region"

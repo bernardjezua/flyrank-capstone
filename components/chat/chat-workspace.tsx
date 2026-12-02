@@ -5,12 +5,13 @@ import { useCallback, useState } from "react";
 
 import { Chat } from "@/components/chat/chat";
 import { Button } from "@/components/ui/button";
+import { WorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { NEW_CHAT_TITLE } from "@/lib/chat-history";
 import { chatActions, useChatHistory } from "@/lib/chat-store";
 import { cn } from "@/lib/utils";
 
-/** The coach: saved conversations on the left, one big conversation on the right. */
+/** The assistant: saved conversations on the left, one big conversation on the right. */
 export function ChatWorkspace() {
   const history = useChatHistory();
   const [busy, setBusy] = useState(false);
@@ -25,9 +26,7 @@ export function ChatWorkspace() {
 
   if (!history) {
     return (
-      <p role="status" className="mx-auto max-w-3xl px-4 py-10 text-muted-foreground">
-        Loading your chats…
-      </p>
+      <WorkspaceLoading label="Loading your chats…" />
     );
   }
 
@@ -37,7 +36,7 @@ export function ChatWorkspace() {
   return (
     <WorkspaceShell
       listLabel="Chats"
-      title={active.title === NEW_CHAT_TITLE ? "Sprint coach" : active.title}
+      title={active.title === NEW_CHAT_TITLE ? "Sprint assistant" : active.title}
       mobileAction={
         <Button type="button" size="sm" disabled={busy} onClick={() => chatActions.newChat()}>
           <Plus aria-hidden />
@@ -47,7 +46,7 @@ export function ChatWorkspace() {
       sidebar={(closeDrawer) => (
         <>
           <div className="px-4 pt-2 pb-3 lg:pt-4">
-            <p className="font-heading text-base font-semibold">Sprint coach</p>
+            <p className="font-heading text-base font-semibold">Sprint assistant</p>
           </div>
           <div className="px-4 pb-3">
             <Button

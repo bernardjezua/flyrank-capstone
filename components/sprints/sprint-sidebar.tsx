@@ -84,7 +84,10 @@ export function SprintSidebar({
                     <Link
                       href={hrefFor(sprint.id)}
                       aria-current={isActive ? "page" : undefined}
-                      onClick={onNavigate}
+                      onClick={() => {
+                        onSelect?.(sprint.id);
+                        onNavigate();
+                      }}
                       className={className}
                     >
                       {body}
