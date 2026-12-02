@@ -6,12 +6,13 @@ The app is **Sprintwise**, a personal site for tracking work sprints.
 
 ## Status
 
-App shell and routing are in place: brand tokens, header navigation, theme toggle and placeholder screens for the board, sprints, new sprint, sprint details, settings and a health check. The board itself comes next.
+Every screen is built: a landing page, the board, sprints (list, new, details), settings, the streaming sprint assistant at `/chat` and a health check. Sprints and tasks live in the browser (`localStorage`), so there is no database to set up.
 
 ## Stack
 
 - Node.js (LTS), TypeScript (strict)
 - Next.js (App Router), Tailwind CSS v4, shadcn/ui
+- Space Grotesk (headings) and Figtree (body) via `next/font`
 - react-hook-form + zod
 - Vitest + Testing Library
 - Git with Conventional Commits
@@ -45,6 +46,21 @@ Copy `.env.example` to `.env.local`. Never commit real values.
 | Name | Purpose |
 | --- | --- |
 | `HEALTHCHECK_URL` | Public JSON API fetched by `/health`. Defaults to this repo's GitHub API URL. |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Server-side key for the `/chat` route. Without it the route returns a 503. Never expose it with a `NEXT_PUBLIC_` prefix. |
+
+## Typography
+
+Headings use Space Grotesk and body text uses Figtree. Proxima Nova is a licensed font, so Figtree stands in for it. To use the real thing, add your Adobe Fonts kit stylesheet (family name `proxima-nova`) to `app/layout.tsx`; the `--font-sans` stack in `app/globals.css` already prefers it.
+
+## Streaming chat
+
+The `/chat` screen streams Gemini replies token by token with the AI SDK.
+
+- Model, effort, system prompt and input limits: [lib/chat-config.ts](lib/chat-config.ts)
+- Server route handler (`streamText`): [app/api/chat/route.ts](app/api/chat/route.ts)
+- Client chat component (`useChat`): [components/chat/chat.tsx](components/chat/chat.tsx)
+
+The conversation is kept in `localStorage`, so a refresh does not lose it.
 
 ## Deployment
 

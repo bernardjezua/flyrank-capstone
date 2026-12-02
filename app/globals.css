@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
  * Sprintwise design tokens. This file is the only place raw color values
  * may appear; components must use the semantic tokens below.
@@ -25,11 +23,15 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-deep: var(--deep);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-hairline: var(--hairline);
 
   --color-status-backlog: var(--status-backlog);
   --color-status-backlog-foreground: var(--status-backlog-foreground);
@@ -42,18 +44,22 @@
   --color-status-done: var(--status-done);
   --color-status-done-foreground: var(--status-done-foreground);
 
-  --font-sans: var(--font-geist-sans);
-  --font-heading: var(--font-geist-sans);
+  /* Proxima Nova wins when an Adobe Fonts kit supplies it; Figtree stands in. */
+  --font-sans: "proxima-nova", var(--font-figtree), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
 
   /* Fluid type scale (360px -> 1280px viewport) */
   --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
-  --text-sm: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
-  --text-base: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
-  --text-lg: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
-  --text-xl: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
-  --text-2xl: clamp(1.5rem, 1.3rem + 0.85vw, 1.875rem);
-  --text-3xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);
-  --text-4xl: clamp(2.25rem, 1.7rem + 2.4vw, 3.25rem);
+  --text-sm: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --text-base: clamp(0.9375rem, 0.91rem + 0.12vw, 1rem);
+  --text-lg: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-xl: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-2xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-3xl: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
+  --text-4xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --text-5xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  --text-6xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
 
   /* Spacing base unit; Tailwind multiplies this (p-4 = 1rem) */
   --spacing: 0.25rem;
@@ -67,27 +73,39 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.5rem;
 
-  --background: #ffffff;
-  --foreground: #14161f;
-  --card: #ffffff;
-  --card-foreground: #14161f;
-  --popover: #ffffff;
-  --popover-foreground: #14161f;
-  --primary: #4338ca;
+  /* Soft cool surfaces so large areas never glare. Text is navy ink, not black. */
+  --background: #edf0f7;
+  --foreground: #141a33;
+  --card: #f8f9fd;
+  --card-foreground: #141a33;
+  --popover: #f8f9fd;
+  --popover-foreground: #141a33;
+  /* Brand navy: primary actions, dark bands, focus. */
+  --primary: #2c3a73;
   --primary-foreground: #ffffff;
-  --secondary: #eceef5;
-  --secondary-foreground: #14161f;
-  --muted: #f1f2f7;
-  --muted-foreground: #4b5066;
-  --accent: #e0f2ef;
-  --accent-foreground: #0b3b36;
+  --secondary: #dfe5f3;
+  --secondary-foreground: #141a33;
+  --muted: #e3e8f4;
+  --muted-foreground: #4a5272;
+  /* Neutral step for hover and selected rows. */
+  --accent: #dde3f3;
+  --accent-foreground: #141a33;
+  /* Deeper navy for bands that sit next to the footer, so the two never merge. */
+  --deep: #1c1650;
+  /* Sky blue: the one bright call to action on dark bands, and small accents. */
+  --highlight: #4cc9f0;
+  --highlight-foreground: #141a33;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --border: #868ba0;
-  --input: #868ba0;
-  --ring: #4338ca;
+  /* Component edges (inputs, buttons, cards): at least 3:1 on the surfaces. */
+  --border: #7c86ab;
+  --input: #7c86ab;
+  --ring: #2c3a73;
+  /* Decorative dividers only. Never the sole edge of a control. */
+  --hairline: #d2d9ec;
 
   --status-backlog: #475569;
   --status-backlog-foreground: #ffffff;
@@ -99,39 +117,6 @@
   --status-review-foreground: #ffffff;
   --status-done: #15803d;
   --status-done-foreground: #ffffff;
-}
-
-.dark {
-  --background: #0f111a;
-  --foreground: #eceef5;
-  --card: #171a26;
-  --card-foreground: #eceef5;
-  --popover: #171a26;
-  --popover-foreground: #eceef5;
-  --primary: #9a9dfa;
-  --primary-foreground: #0f111a;
-  --secondary: #232739;
-  --secondary-foreground: #eceef5;
-  --muted: #1d2130;
-  --muted-foreground: #a3a9be;
-  --accent: #14302d;
-  --accent-foreground: #d3f1ec;
-  --destructive: #f87171;
-  --destructive-foreground: #1a0505;
-  --border: #6b7088;
-  --input: #6b7088;
-  --ring: #9a9dfa;
-
-  --status-backlog: #94a3b8;
-  --status-backlog-foreground: #0b1220;
-  --status-todo: #60a5fa;
-  --status-todo-foreground: #0b1220;
-  --status-progress: #fbbf24;
-  --status-progress-foreground: #1a1203;
-  --status-review: #c084fc;
-  --status-review-foreground: #160a24;
-  --status-done: #4ade80;
-  --status-done-foreground: #04170b;
 }
 
 @layer base {
@@ -148,14 +133,16 @@
   h1,
   h2,
   h3 {
-    @apply font-heading tracking-tight;
+    @apply font-heading font-semibold;
   }
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
+  /* Reduced motion removes movement, not visibility: fades marked [data-reveal]
+     or .motion-fade keep a gentle opacity transition. */
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not([data-reveal], .motion-fade, .marquee-track),
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
@@ -164,4 +151,101 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* ------------------------------------------------------------------ motion
+ * Scroll reveals (components/reveal.tsx) and the FAQ accordion.
+ * Everything here is gated on "no-preference", so users who ask for reduced
+ * motion get the finished layout at once and nothing is ever left hidden.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal="hidden"] {
+    opacity: 0;
+  }
+  [data-reveal="hidden"][data-variant="up"] {
+    transform: translateY(28px);
+  }
+  [data-reveal="hidden"][data-variant="scale"] {
+    transform: scale(0.95);
+  }
+  [data-reveal="hidden"][data-variant="left"] {
+    transform: translateX(-36px);
+  }
+  [data-reveal="hidden"][data-variant="right"] {
+    transform: translateX(36px);
+  }
+
+  details.faq {
+    interpolate-size: allow-keywords;
+  }
+  details.faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 300ms ease,
+      content-visibility 300ms ease allow-discrete;
+  }
+  details.faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* Reduced motion: fade in place, never slide, so content still arrives gently. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transition: opacity 600ms ease;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal="hidden"] {
+    opacity: 0;
+  }
+  .motion-fade {
+    animation-duration: 700ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------- marquee
+ * The "built with" logo strip. Two identical lists slide left by half their
+ * width, then loop. Paused on hover. It keeps moving
+ * under reduced motion on purpose (it is slow, horizontal and stoppable).
+ */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Workspace screens (board, sprints, chat) fill the viewport under the header,
+   so the footer is hidden there. Next keeps the page you just left in the
+   DOM with inline display:none, so a hidden workspace must not count. Otherwise the page itself would scroll as well
+   as the working area, giving two scrollbars. */
+body:has([data-workspace]:not([style*="display: none"])) > footer {
+  display: none;
+}
+
+/* A single focus line on form controls: the outline sits on top of the border
+   (negative offset) and the border takes the ring color, so there is one line,
+   not a border plus a separate ring. */
+input:focus-visible,
+textarea:focus-visible,
+[data-slot="select-trigger"]:focus-visible,
+button[aria-haspopup="listbox"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+  border-color: var(--ring);
 }

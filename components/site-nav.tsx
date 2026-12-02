@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-const links = [
+export const navLinks = [
   { href: "/board", label: "Board" },
   { href: "/sprints", label: "Sprints" },
+  { href: "/chat", label: "Chat" },
   { href: "/settings", label: "Settings" },
   { href: "/health", label: "Health" },
 ] as const;
@@ -15,8 +16,8 @@ const links = [
 function NavList({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main">
-      <ul className="flex flex-wrap items-center gap-1">
-        {links.map(({ href, label }) => {
+      <ul className="flex flex-wrap items-center gap-0.5 sm:gap-1">
+        {navLinks.map(({ href, label }) => {
           const current =
             pathname === href || !!pathname?.startsWith(`${href}/`);
           return (
@@ -25,8 +26,10 @@ function NavList({ pathname }: { pathname: string | null }) {
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground",
-                  current && "bg-accent text-accent-foreground",
+                  "inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold transition-colors sm:px-3",
+                  current
+                    ? "bg-primary text-primary-foreground"
+                    : "text-foreground hover:bg-accent",
                 )}
               >
                 {label}

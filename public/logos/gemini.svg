@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" role="img" aria-label="Google Gemini">
+  <defs>
+    <clipPath id="star">
+      <path d="M480 8C515 258 702 445 952 480C702 515 515 702 480 952C445 702 258 515 8 480C258 445 445 258 480 8Z"/>
+    </clipPath>
+    <radialGradient id="red" gradientUnits="userSpaceOnUse" cx="400" cy="130" r="400">
+      <stop offset="0" stop-color="#F04F58"/>
+      <stop offset="0.55" stop-color="#F04F58" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#F04F58" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="yellow" gradientUnits="userSpaceOnUse" cx="90" cy="500" r="430">
+      <stop offset="0" stop-color="#E5A81C"/>
+      <stop offset="0.5" stop-color="#C8D23A" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#C8D23A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="green" gradientUnits="userSpaceOnUse" cx="440" cy="880" r="400">
+      <stop offset="0" stop-color="#34B873"/>
+      <stop offset="0.6" stop-color="#34B873" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#34B873" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#star)">
+    <rect width="960" height="960" fill="#3586FF"/>
+    <rect width="960" height="960" fill="url(#red)"/>
+    <rect width="960" height="960" fill="url(#yellow)"/>
+    <rect width="960" height="960" fill="url(#green)"/>
+  </g>
+</svg>
