@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Playfair_Display } from "next/font/google";
+import { Figtree, Space_Grotesk } from "next/font/google";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -13,9 +13,9 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
-// Display face for headings.
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+// Display face for headings, numerals and the wordmark.
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
 
@@ -30,7 +30,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${figtree.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${figtree.variable} ${spaceGrotesk.variable}`}>
+      <head>
+        {/* Without JavaScript nothing can reveal content on scroll, so show it all. */}
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+      </head>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -39,11 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SiteHeader />
-        <main
-          id="main"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 outline-none"
-        >
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
         <SiteFooter />

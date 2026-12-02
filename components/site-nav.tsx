@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/board", label: "Board" },
-  { href: "/chat", label: "Chat" },
   { href: "/sprints", label: "Sprints" },
+  { href: "/chat", label: "Coach" },
   { href: "/settings", label: "Settings" },
   { href: "/health", label: "Health" },
 ] as const;
@@ -26,8 +26,10 @@ function NavList({ pathname }: { pathname: string | null }) {
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-md px-2 text-sm sm:px-3 font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
-                  current && "bg-accent text-accent-foreground",
+                  "inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold transition-colors sm:px-3",
+                  current
+                    ? "bg-primary text-primary-foreground"
+                    : "text-foreground hover:bg-accent",
                 )}
               >
                 {label}
