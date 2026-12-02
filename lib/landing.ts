@@ -1,30 +1,33 @@
 import {
-  siGooglegemini,
   siNextdotjs,
   siReact,
-  siReacthookform,
-  siShadcnui,
   siTailwindcss,
   siTypescript,
   siVercel,
   siVitest,
   siZod,
+  type SimpleIcon,
 } from "simple-icons";
+
+export type StackItem = {
+  name: string;
+  role: string;
+} & ({ icon: SimpleIcon; image?: never } | { image: string; icon?: never });
 
 /** Copy for the landing page sections that are data-driven. Plain data, server-safe. */
 
-export const stack = [
+/** A logo is either a simple-icons glyph (drawn in its brand colour) or a supplied image. */
+export const stack: readonly StackItem[] = [
   { icon: siNextdotjs, name: "Next.js 16", role: "App Router framework" },
   { icon: siReact, name: "React 19", role: "UI library" },
   { icon: siTypescript, name: "TypeScript", role: "Strict mode throughout" },
   { icon: siTailwindcss, name: "Tailwind CSS 4", role: "Design tokens and styling" },
-  { icon: siShadcnui, name: "shadcn/ui", role: "Accessible components on Base UI" },
-  { icon: siReacthookform, name: "React Hook Form", role: "Forms with inline errors" },
-  { icon: siZod, name: "Zod", role: "Validation at every boundary" },
-  { icon: siGooglegemini, name: "Google Gemini", role: "Powers the sprint coach" },
+  { image: "/logos/shadcn.svg", name: "shadcn/ui", role: "Accessible components on Base UI" },
+  { icon: siZod, name: "Zod", role: "Forms and validation at every boundary" },
+  { image: "/logos/gemini.svg", name: "Google Gemini", role: "Powers the sprint coach" },
   { icon: siVitest, name: "Vitest", role: "Tests with Testing Library" },
   { icon: siVercel, name: "Vercel", role: "Hosting, previews and the AI SDK" },
-] as const;
+];
 
 export const reasons = [
   {

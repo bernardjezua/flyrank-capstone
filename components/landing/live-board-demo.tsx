@@ -46,7 +46,7 @@ export function LiveBoardDemo() {
       <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline bg-muted px-4 py-3">
         <span aria-hidden className="flex gap-1.5">
           <span className="size-3 rounded-full bg-destructive" />
-          <span className="size-3 rounded-full bg-highlight" />
+          <span className="size-3 rounded-full bg-status-progress" />
           <span className="size-3 rounded-full bg-status-done" />
         </span>
         <span className="text-sm font-semibold">Example sprint · live demo</span>

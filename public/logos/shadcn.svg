@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="shadcn/ui">
+  <rect width="180" height="180" rx="28" fill="#000000"/>
+  <line x1="46" y1="123" x2="123" y2="46" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+  <line x1="91" y1="133" x2="133" y2="91" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+</svg>

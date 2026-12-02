@@ -223,7 +223,6 @@ export default function Home() {
                   &ldquo;Keep roughly 60% of your hours for the goal and park the
                   rest in the backlog.&rdquo;
                 </p>
-                <p className="text-sm text-primary-foreground/80">Example reply</p>
               </div>
             </Reveal>
 
@@ -418,9 +417,6 @@ export default function Home() {
                 done. Keep roughly 60% of your hours for it and park the rest in
                 the backlog.
               </p>
-              <figcaption className="text-sm text-muted-foreground">
-                Example reply
-              </figcaption>
             </figure>
             <div>
               <Link href="/chat" className={buttonVariants({ size: "lg" })}>

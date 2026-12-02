@@ -41,7 +41,9 @@ describe("landing page", () => {
         name,
       ).toBe(true);
     }
-    const informative = imgs.filter((img) => !decodeURIComponent(img.src).includes("table-top"));
+    // The closing background and the tool logos are decorative: their names sit beside them.
+    const decorative = (src: string) => src.includes("table-top") || src.includes("/logos/");
+    const informative = imgs.filter((img) => !decorative(decodeURIComponent(img.src)));
     for (const img of informative) expect(img.alt.length).toBeGreaterThan(10);
   });
 
@@ -66,10 +68,16 @@ describe("landing page", () => {
     for (const { q } of faq) expect(within(faqSection).getByText(q)).toBeInTheDocument();
   });
 
-  it("shows a real logo for every tool, twice in the loop", () => {
+  it("shows a logo for every tool, twice in the loop, and no React Hook Form", () => {
     render(<Home />);
     const section = screen.getByRole("region", { name: "Our stack" });
-    expect(section.querySelectorAll("svg path")).toHaveLength(stack.length * 2);
+    const supplied = stack.filter((s) => s.image).length;
+    expect(supplied).toBe(2); // shadcn/ui and Google Gemini use the supplied artwork
+    expect(section.querySelectorAll("svg path")).toHaveLength((stack.length - supplied) * 2);
+    const imgs = [...section.querySelectorAll("img")].map((i) => decodeURIComponent(i.getAttribute("src") ?? ""));
+    expect(imgs.filter((s) => s.includes("shadcn"))).toHaveLength(2);
+    expect(imgs.filter((s) => s.includes("gemini"))).toHaveLength(2);
+    expect(within(section).queryByText("React Hook Form")).not.toBeInTheDocument();
   });
 
   it("publishes the FAQ as structured data", () => {
@@ -109,17 +117,13 @@ describe("live board demo on the landing page", () => {
 });
 
 describe("logo strip", () => {
-  it("is a single row that can be paused", async () => {
-    const user = userEvent.setup();
+  it("is a single seamless row with no pause button", () => {
     const { container } = render(<Home />);
     const marquee = container.querySelector(".marquee") as HTMLElement;
-    expect(marquee.querySelectorAll("ul")).toHaveLength(2); // the list and its seamless copy
-    expect(marquee.dataset.paused).toBe("false");
-
-    const pause = screen.getByRole("button", { name: "Pause scrolling" });
-    expect(pause).toHaveAttribute("aria-pressed", "false");
-    await user.click(pause);
-    expect(marquee.dataset.paused).toBe("true");
-    expect(screen.getByRole("button", { name: "Play scrolling" })).toHaveAttribute("aria-pressed", "true");
+    const lists = marquee.querySelectorAll("ul");
+    expect(lists).toHaveLength(2); // the list and its copy, side by side
+    expect(lists[1]).toHaveAttribute("aria-hidden", "true");
+    for (const ul of lists) expect(ul.className).toContain("flex-nowrap");
+    expect(screen.queryByRole("button", { name: /scrolling/i })).not.toBeInTheDocument();
   });
 });
