@@ -4,6 +4,7 @@ const screens = [
   { href: "/board", title: "Board", text: "Move tasks through the sprint." },
   { href: "/sprints", title: "Sprints", text: "Browse every sprint." },
   { href: "/sprints/new", title: "New sprint", text: "Plan the next one." },
+  { href: "/chat", title: "Sprint coach", text: "Chat with an AI about your sprint." },
   { href: "/settings", title: "Settings", text: "Tune your preferences." },
   { href: "/health", title: "Health check", text: "Verify the deployment." },
 ] as const;
