@@ -104,6 +104,11 @@ export function ChatWorkspace() {
                 );
               })}
             </ul>
+            {sorted.every((c) => c.messages.length === 0) && (
+              <p className="px-3 py-2 text-sm text-muted-foreground">
+                No saved chats yet. Ask about your sprint and the conversation is saved here.
+              </p>
+            )}
           </nav>
           <p className="border-t border-hairline px-4 py-3 text-xs text-muted-foreground">
             Saved in this browser

@@ -8,14 +8,20 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent,
   type SubmitEvent,
 } from "react";
 
+import { ChatErrorNotice } from "@/components/chat/chat-error-notice";
 import { Markdown } from "@/components/chat/markdown";
+import { SprintHealthCard } from "@/components/chat/sprint-health-card";
+import { ToolBoundary } from "@/components/chat/tool-boundary";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/wordmark";
 import { textOfMessage as textOf } from "@/lib/chat-history";
+import type { ChatMessage } from "@/lib/chat-tools";
+import { describeChatError } from "@/lib/chat-errors";
 import { buildCoachContext } from "@/lib/coach-context";
 import { toIso } from "@/lib/dates";
 import { getSprintwiseState, useSprintwise } from "@/lib/sprintwise";
@@ -23,6 +29,26 @@ import { getSprintwiseState, useSprintwise } from "@/lib/sprintwise";
 // How close to the bottom still counts as "at the bottom", in px.
 const PIN_THRESHOLD = 64;
 const MAX_INPUT_CHARS = 4000;
+const SLOW_MS = 10_000;
+
+function hasContent(message: ChatMessage): boolean {
+  return message.parts.some((p) => (p.type === "text" && p.text.length > 0) || p.type.startsWith("tool-"));
+}
+
+function useOnline(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("online", notify);
+      window.addEventListener("offline", notify);
+      return () => {
+        window.removeEventListener("online", notify);
+        window.removeEventListener("offline", notify);
+      };
+    },
+    () => navigator.onLine,
+    () => true,
+  );
+}
 
 const SUGGESTIONS = [
   { title: "Review my sprint", text: "How is my current sprint going?" },
@@ -37,9 +63,23 @@ const SUGGESTIONS = [
 const transport = new DefaultChatTransport({
   api: "/api/chat",
   body: () => {
+    // /chat?sabotage=<mode> asks the route to fail on purpose (never in production).
+    const sabotage = new URLSearchParams(window.location.search).get("sabotage");
+    const extra = sabotage ? { sabotage } : {};
     const state = getSprintwiseState();
-    if (!state?.settings.coachContext) return {};
-    return { context: buildCoachContext(state, toIso(new Date())) };
+    if (!state?.settings.coachContext) return extra;
+    const today = toIso(new Date());
+    return {
+      ...extra,
+      context: buildCoachContext(state, today),
+      // The same data, structured, for the tools to run over.
+      snapshot: {
+        today,
+        activeSprintId: state.activeSprintId,
+        sprints: state.sprints,
+        tasks: state.tasks,
+      },
+    };
   },
 });
 
@@ -76,7 +116,11 @@ export function Chat({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const { messages, sendMessage, status, stop, error, regenerate, clearError } =
-    useChat({ id, transport, messages: initialMessages });
+    useChat<ChatMessage>({
+      id,
+      transport,
+      messages: initialMessages as ChatMessage[],
+    });
 
   const [input, setInput] = useState("");
   const [stopped, setStopped] = useState(false);
@@ -91,9 +135,36 @@ export function Chat({
   const interactedRef = useRef(false);
 
   const busy = status === "submitted" || status === "streaming";
+  const online = useOnline();
+  const retryingRef = useRef(false);
+  const [slowKey, setSlowKey] = useState("");
   const data = useSprintwise();
   const sharing = !!data?.settings.coachContext && data.sprints.length > 0;
   const last = messages.at(-1);
+
+  // "Slow" means ten seconds with nothing new on screen. The key changes with every
+  // chunk, so progress resets the clock without any state being set in an effect.
+  const progressKey = last ? `${last.id}:${textOf(last).length}:${last.parts.length}` : "";
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setTimeout(() => setSlowKey(progressKey), SLOW_MS);
+    return () => clearTimeout(timer);
+  }, [busy, progressKey]);
+  const slow = busy && slowKey === progressKey;
+
+  const lastUserText = textOf(messages.findLast((m) => m.role === "user") ?? { id: "", role: "user", parts: [] });
+
+  // One retry at a time: a second click while the first is in flight does nothing.
+  function handleRetry() {
+    if (retryingRef.current || busy) return;
+    retryingRef.current = true;
+    setStopped(false);
+    pinnedRef.current = true;
+    setShowJump(false);
+    Promise.resolve(regenerate()).finally(() => {
+      retryingRef.current = false;
+    });
+  }
 
   useEffect(() => {
     onBusyChange?.(busy);
@@ -181,9 +252,21 @@ export function Chat({
     busy &&
     (last?.role === "user" || (last?.role === "assistant" && !textOf(last)));
 
+  const toolPart = last?.parts.findLast((p) => p.type === "tool-sprintHealth");
+  const toolState =
+    toolPart?.type === "tool-sprintHealth" &&
+    (toolPart.state === "input-streaming" || toolPart.state === "input-available")
+      ? "running"
+      : toolPart?.type === "tool-sprintHealth" && toolPart.state === "output-error"
+        ? "failed"
+        : null;
+
   let announcement = "";
-  if (error) announcement = "Something went wrong.";
+  if (error) announcement = describeChatError(error, { online, partial: false }).title;
+  else if (slow) announcement = "Still working. This is taking longer than usual.";
   else if (status === "submitted") announcement = "The assistant is thinking.";
+  else if (busy && toolState === "running") announcement = "Checking your sprint.";
+  else if (toolState === "failed") announcement = "The sprint check failed.";
   else if (status === "streaming") announcement = "The assistant is responding.";
   else if (stopped) announcement = "Generation stopped.";
   else if (last?.role === "assistant") announcement = "Response complete.";
@@ -203,16 +286,36 @@ export function Chat({
       ];
     }
     const text = textOf(message);
-    if (!text && !busy) return []; // stopped or failed before any text
+    const hasTool = message.parts.some((p) => p.type === "tool-sprintHealth");
+    if (!text && !hasTool && !busy) return []; // stopped or failed before anything arrived
     return [
       <li
         key={`reply-${messages[i - 1]?.id}`}
         className={`flex items-start gap-3 ${enter}`}
       >
         <LogoMark variant="tile" className="mt-0.5 size-7" />
-        <div className="min-w-0 max-w-[92%] rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 text-base leading-relaxed shadow-sm">
+        <div className="flex min-w-0 max-w-[92%] flex-col gap-3 rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 text-base leading-relaxed shadow-sm">
           <span className="sr-only">Assistant: </span>
-          {text ? <Markdown text={text} /> : <ThinkingDots />}
+          {text || hasTool ? (
+            message.parts.map((part, j) => {
+              if (part.type === "text") {
+                return part.text ? <Markdown key={j} text={part.text} /> : null;
+              }
+              if (part.type === "tool-sprintHealth") {
+                return (
+                  <ToolBoundary key={part.toolCallId}>
+                    <SprintHealthCard
+                      part={part}
+                      onRetry={busy ? undefined : handleRetry}
+                    />
+                  </ToolBoundary>
+                );
+              }
+              return null;
+            })
+          ) : (
+            <ThinkingDots />
+          )}
         </div>
       </li>,
     ];
@@ -263,6 +366,14 @@ export function Chat({
                     </li>
                   ))}
                 </ul>
+                {data && data.sprints.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    You have no sprints yet, so the assistant has nothing to look at.{" "}
+                    <Link href="/sprints/new" className="font-semibold text-foreground underline underline-offset-2">
+                      Create your first sprint
+                    </Link>
+                  </p>
+                )}
               </div>
             ) : (
               <ul className="flex flex-col gap-4">{items}</ul>
@@ -274,20 +385,17 @@ export function Chat({
               </p>
             )}
             {error && (
-              <div
-                role="alert"
-                className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-destructive bg-card p-4 font-medium text-destructive"
-              >
-                <span>Couldn&apos;t get a reply</span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => regenerate()}
-                >
-                  Retry
-                </Button>
-              </div>
+              <ChatErrorNotice
+                info={describeChatError(error, { online, partial: !!last && last.role === "assistant" && hasContent(last) })}
+                retrying={busy}
+                retryingMessage={lastUserText}
+                onRetry={handleRetry}
+              />
+            )}
+            {slow && !error && (
+              <p role="status" className="mt-4 text-sm text-muted-foreground">
+                Still working. This is taking longer than usual. You can stop and try again.
+              </p>
             )}
           </div>
         </div>
@@ -329,7 +437,7 @@ export function Chat({
             placeholder="Message the assistant"
             maxLength={MAX_INPUT_CHARS}
             enterKeyHint="send"
-            className="field-sizing-content max-h-48 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-3 py-2 text-sm placeholder:text-sm placeholder:text-muted-foreground focus-visible:outline-none sm:text-base sm:placeholder:text-base"
+            className="field-sizing-content max-h-48 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-3 py-2 text-base placeholder:text-muted-foreground focus-visible:outline-none"
           />
           {busy ? (
             <Button type="button" variant="outline" onClick={handleStop}>
