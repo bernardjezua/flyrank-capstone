@@ -62,6 +62,27 @@ The `/chat` screen streams Gemini replies token by token with the AI SDK.
 
 The conversation is kept in `localStorage`, so a refresh does not lose it.
 
+## Chat tools
+
+The assistant can call server-side tools. A tool's result streams to the browser as a typed tool part and renders as a component, not text.
+
+### `sprintHealth`
+
+Defined in [lib/chat-tools.ts](lib/chat-tools.ts); scoring logic in [lib/sprint-health.ts](lib/sprint-health.ts); card in [components/chat/sprint-health-card.tsx](components/chat/sprint-health-card.tsx).
+
+- **When it runs:** the user asks how a sprint is going or whether they are on track.
+- **Input (zod):** `{ sprint?: string }`, the sprint's name; omitted means the sprint open on the board.
+- **Data:** sprints and tasks live in the browser, so each request carries a size-capped `snapshot` (validated by `snapshotSchema`). With sprint data turned off in Settings the tool fails with a clear message.
+- **Output:** `{ sprint: { name, goal, range, phase, day, days }, total, counts, donePercent, elapsedPercent, score, verdict, open }`. `score` is pace against the calendar (0 to 100, `null` before the sprint starts); `verdict` is `on-track`, `at-risk`, `behind`, `not-started` or `finished`.
+- **Errors:** a missing sprint, a sprint with no tasks or data turned off throws `SprintHealthError`; its message reaches the card as `errorText`. Anything else is masked as a generic message.
+
+| Tool part state | Card | Answers |
+| --- | --- | --- |
+| `input-streaming` | skeleton of the result | what is it doing? |
+| `input-available` | spinner and the sprint being read | with what input? |
+| `output-available` | score ring, stacked column bar, open tasks | what came back? |
+| `output-error` | destructive card with the reason and a retry | what went wrong? |
+
 ## Deployment
 
 The app deploys to Vercel. Import the repo, keep the default Next.js settings, and add the variables above under Project Settings > Environment Variables. Every push gets a preview URL.

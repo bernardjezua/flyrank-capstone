@@ -13,9 +13,11 @@ import {
 } from "react";
 
 import { Markdown } from "@/components/chat/markdown";
+import { SprintHealthCard } from "@/components/chat/sprint-health-card";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/wordmark";
 import { textOfMessage as textOf } from "@/lib/chat-history";
+import type { ChatMessage } from "@/lib/chat-tools";
 import { buildCoachContext } from "@/lib/coach-context";
 import { toIso } from "@/lib/dates";
 import { getSprintwiseState, useSprintwise } from "@/lib/sprintwise";
@@ -39,7 +41,17 @@ const transport = new DefaultChatTransport({
   body: () => {
     const state = getSprintwiseState();
     if (!state?.settings.coachContext) return {};
-    return { context: buildCoachContext(state, toIso(new Date())) };
+    const today = toIso(new Date());
+    return {
+      context: buildCoachContext(state, today),
+      // The same data, structured, for the tools to run over.
+      snapshot: {
+        today,
+        activeSprintId: state.activeSprintId,
+        sprints: state.sprints,
+        tasks: state.tasks,
+      },
+    };
   },
 });
 
@@ -76,7 +88,11 @@ export function Chat({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const { messages, sendMessage, status, stop, error, regenerate, clearError } =
-    useChat({ id, transport, messages: initialMessages });
+    useChat<ChatMessage>({
+      id,
+      transport,
+      messages: initialMessages as ChatMessage[],
+    });
 
   const [input, setInput] = useState("");
   const [stopped, setStopped] = useState(false);
@@ -181,9 +197,20 @@ export function Chat({
     busy &&
     (last?.role === "user" || (last?.role === "assistant" && !textOf(last)));
 
+  const toolPart = last?.parts.findLast((p) => p.type === "tool-sprintHealth");
+  const toolState =
+    toolPart?.type === "tool-sprintHealth" &&
+    (toolPart.state === "input-streaming" || toolPart.state === "input-available")
+      ? "running"
+      : toolPart?.type === "tool-sprintHealth" && toolPart.state === "output-error"
+        ? "failed"
+        : null;
+
   let announcement = "";
   if (error) announcement = "Something went wrong.";
   else if (status === "submitted") announcement = "The assistant is thinking.";
+  else if (busy && toolState === "running") announcement = "Checking your sprint.";
+  else if (toolState === "failed") announcement = "The sprint check failed.";
   else if (status === "streaming") announcement = "The assistant is responding.";
   else if (stopped) announcement = "Generation stopped.";
   else if (last?.role === "assistant") announcement = "Response complete.";
@@ -203,16 +230,35 @@ export function Chat({
       ];
     }
     const text = textOf(message);
-    if (!text && !busy) return []; // stopped or failed before any text
+    const hasTool = message.parts.some((p) => p.type === "tool-sprintHealth");
+    if (!text && !hasTool && !busy) return []; // stopped or failed before anything arrived
     return [
       <li
         key={`reply-${messages[i - 1]?.id}`}
         className={`flex items-start gap-3 ${enter}`}
       >
         <LogoMark variant="tile" className="mt-0.5 size-7" />
-        <div className="min-w-0 max-w-[92%] rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 text-base leading-relaxed shadow-sm">
+        <div className="flex min-w-0 max-w-[92%] flex-col gap-3 rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 text-base leading-relaxed shadow-sm">
           <span className="sr-only">Assistant: </span>
-          {text ? <Markdown text={text} /> : <ThinkingDots />}
+          {text || hasTool ? (
+            message.parts.map((part, j) => {
+              if (part.type === "text") {
+                return part.text ? <Markdown key={j} text={part.text} /> : null;
+              }
+              if (part.type === "tool-sprintHealth") {
+                return (
+                  <SprintHealthCard
+                    key={part.toolCallId}
+                    part={part}
+                    onRetry={busy ? undefined : () => regenerate()}
+                  />
+                );
+              }
+              return null;
+            })
+          ) : (
+            <ThinkingDots />
+          )}
         </div>
       </li>,
     ];
