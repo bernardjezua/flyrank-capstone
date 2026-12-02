@@ -192,8 +192,8 @@ export function Chat() {
 
   let announcement = "";
   if (error) announcement = "Something went wrong.";
-  else if (status === "submitted") announcement = "Claude is thinking.";
-  else if (status === "streaming") announcement = "Claude is responding.";
+  else if (status === "submitted") announcement = "The coach is thinking.";
+  else if (status === "streaming") announcement = "The coach is responding.";
   else if (stopped) announcement = "Generation stopped.";
   else if (last?.role === "assistant") announcement = "Response complete.";
 
@@ -219,7 +219,7 @@ export function Chat() {
         className={`flex justify-start ${enter}`}
       >
         <div className="max-w-[92%] rounded-2xl rounded-bl-sm border border-border bg-card px-4 py-2 text-card-foreground">
-          <span className="sr-only">Claude: </span>
+          <span className="sr-only">Coach: </span>
           {text ? <Markdown text={text} /> : <ThinkingDots />}
         </div>
       </li>,
@@ -229,7 +229,7 @@ export function Chat() {
     items.push(
       <li key={`reply-${last.id}`} className="flex justify-start">
         <div className="rounded-2xl rounded-bl-sm border border-border bg-card px-4 py-2">
-          <span className="sr-only">Claude is thinking</span>
+          <span className="sr-only">The coach is thinking</span>
           <ThinkingDots />
         </div>
       </li>,

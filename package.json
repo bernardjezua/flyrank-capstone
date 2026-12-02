@@ -11,7 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.113",
+    "@ai-sdk/google": "^4.0.130",
     "@ai-sdk/react": "^4.0.192",
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^7.0.9",

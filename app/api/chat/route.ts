@@ -1,4 +1,4 @@
-import { anthropic } from "@ai-sdk/anthropic";
+import { google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -26,7 +26,7 @@ function jsonError(message: string, status: number) {
 
 export async function POST(req: Request) {
   // The key is read on the server only. It never reaches the client bundle.
-  if (!getServerEnv().ANTHROPIC_API_KEY) {
+  if (!getServerEnv().GOOGLE_GENERATIVE_AI_API_KEY) {
     return jsonError("The chat is not configured on this deployment.", 503);
   }
 
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   }
 
   const result = streamText({
-    model: anthropic(CHAT_MODEL),
+    model: google(CHAT_MODEL),
     instructions: CHAT_SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
     maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
@@ -74,8 +74,11 @@ export async function POST(req: Request) {
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
-      // Never leak provider error details to the browser.
-      onError: () => "Something went wrong. Please try again.",
+      // Details go to the server log only, never to the browser.
+      onError: (error) => {
+        console.error("[api/chat] stream error:", error);
+        return "Something went wrong. Please try again.";
+      },
     }),
   });
 }

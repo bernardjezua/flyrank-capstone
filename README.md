@@ -45,11 +45,11 @@ Copy `.env.example` to `.env.local`. Never commit real values.
 | Name | Purpose |
 | --- | --- |
 | `HEALTHCHECK_URL` | Public JSON API fetched by `/health`. Defaults to this repo's GitHub API URL. |
-| `ANTHROPIC_API_KEY` | Server-side key for the `/chat` route. Without it the route returns a 503. Never expose it with a `NEXT_PUBLIC_` prefix. |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Server-side key for the `/chat` route. Without it the route returns a 503. Never expose it with a `NEXT_PUBLIC_` prefix. |
 
 ## Streaming chat
 
-The `/chat` screen streams Claude replies token by token with the AI SDK.
+The `/chat` screen streams Gemini replies token by token with the AI SDK.
 
 - Model, effort, system prompt and input limits: [lib/chat-config.ts](lib/chat-config.ts)
 - Server route handler (`streamText`): [app/api/chat/route.ts](app/api/chat/route.ts)

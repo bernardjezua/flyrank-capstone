@@ -1,4 +1,4 @@
-import type { AnthropicLanguageModelOptions } from "@ai-sdk/anthropic";
+import type { GoogleLanguageModelOptions } from "@ai-sdk/google";
 
 /**
  * Single home for everything that shapes the assistant: which model runs,
@@ -7,16 +7,23 @@ import type { AnthropicLanguageModelOptions } from "@ai-sdk/anthropic";
  * so swapping a model or tuning a prompt never touches transport code.
  */
 
-/** Anthropic model id. Change it here and nowhere else. */
-export const CHAT_MODEL = "claude-opus-5-5";
+/**
+ * Google Gemini model id. Change it here and nowhere else. Free-tier access
+ * differs per model, so if a request is rejected with a quota error, check
+ * which models your key can use in Google AI Studio.
+ */
+export const CHAT_MODEL = "gemini-3.5-flash-lite";
 
 /**
- * Opus 5.5 always runs adaptive thinking; `effort` is the only dial.
- * "low" keeps time-to-first-token short, which matters for a chat UI.
- * Raise to "medium" or "high" for harder questions at the cost of latency.
+ * "minimal" keeps reasoning to a minimum for Gemini 3 models, which keeps
+ * time-to-first-token short: the right trade for a chat UI. Raise to "low",
+ * "medium" or "high" for harder questions at the cost of latency.
+ * (Gemini 2.5 models use a token `thinkingBudget` instead.)
  */
 export const CHAT_PROVIDER_OPTIONS = {
-  anthropic: { effort: "low" } satisfies AnthropicLanguageModelOptions,
+  google: {
+    thinkingConfig: { thinkingLevel: "minimal" },
+  } satisfies GoogleLanguageModelOptions,
 };
 
 /** Hard ceiling on one reply. Bounds cost on a public deployment. */
