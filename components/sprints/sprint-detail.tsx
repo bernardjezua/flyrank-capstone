@@ -5,10 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Container } from "@/components/container";
 import { DayTicks } from "@/components/day-ticks";
-import { EmptyState, Loading } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/empty-state";
 import { ProgressBar } from "@/components/progress-bar";
 import { PhaseBadge } from "@/components/sprints/phase-badge";
 import { StatusDot } from "@/components/status";
@@ -29,36 +27,28 @@ import {
   useSprintwise,
 } from "@/lib/sprintwise";
 
+/** The working area for one sprint. Lives inside the sprints workspace. */
 export function SprintDetail({ id }: { id: string }) {
   const data = useSprintwise();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
 
-  if (!data) {
-    return (
-      <Container>
-        <Loading label="Loading sprint…" />
-      </Container>
-    );
-  }
+  if (!data) return null;
 
   const sprint = data.sprints.find((s) => s.id === id);
   if (!sprint) {
     return (
-      <>
-        <PageHeader title="Sprint not found" />
-        <Container className="py-8">
-          <EmptyState
-            title="This sprint does not exist"
-            text="It may have been deleted, or it lives in another browser."
-            action={
-              <Link href="/sprints" className={buttonVariants({ size: "lg" })}>
-                Back to sprints
-              </Link>
-            }
-          />
-        </Container>
-      </>
+      <div className="flex flex-1 items-center justify-center p-6">
+        <EmptyState
+          title="This sprint does not exist"
+          text="It may have been deleted, or it lives in another browser."
+          action={
+            <Link href="/sprints/new" className={buttonVariants({ size: "lg" })}>
+              Plan a sprint
+            </Link>
+          }
+        />
+      </div>
     );
   }
 
@@ -73,11 +63,18 @@ export function SprintDetail({ id }: { id: string }) {
   const tickToday = todayIndex(sprint.start, sprint.days, today);
 
   return (
-    <>
-      <PageHeader
-        title={sprint.name}
-        description={sprint.goal || "No goal set for this sprint"}
-        actions={
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto grid w-full max-w-5xl gap-6 p-4 sm:p-8 lg:grid-cols-[2fr_1fr]">
+        <div className="flex flex-wrap items-start justify-between gap-4 lg:col-span-2">
+          <div className="min-w-0 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-3xl sm:text-4xl">{sprint.name}</h2>
+              <PhaseBadge phase={phase} />
+            </div>
+            <p className="mt-2 text-lg text-muted-foreground">
+              {sprint.goal || "No goal set for this sprint"}
+            </p>
+          </div>
           <Link
             href="/board"
             onClick={() => actions.setActiveSprint(sprint.id)}
@@ -85,23 +82,19 @@ export function SprintDetail({ id }: { id: string }) {
           >
             Open on the board
           </Link>
-        }
-      />
-      <Container className="grid gap-6 py-8 lg:grid-cols-[2fr_1fr]">
+        </div>
+
         <section
           aria-labelledby="schedule-heading"
           className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="schedule-heading" className="text-xl">
+            <h3 id="schedule-heading" className="text-xl">
               Schedule
-            </h2>
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {formatRange(sprint.start, sprint.days)} · {sprint.days} days
-              </span>
-              <PhaseBadge phase={phase} />
-            </div>
+            </h3>
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {formatRange(sprint.start, sprint.days)} · {sprint.days} days
+            </span>
           </div>
           <DayTicks labels={ticks} today={tickToday} />
           <div className="flex flex-col gap-2 border-t border-hairline pt-5">
@@ -116,9 +109,9 @@ export function SprintDetail({ id }: { id: string }) {
           aria-labelledby="counts-heading"
           className="rounded-2xl border border-border bg-card p-5 sm:p-6"
         >
-          <h2 id="counts-heading" className="text-xl">
+          <h3 id="counts-heading" className="text-xl">
             By column
-          </h2>
+          </h3>
           <dl className="mt-4 flex flex-col">
             {STATUSES.map((status) => (
               <div
@@ -139,9 +132,9 @@ export function SprintDetail({ id }: { id: string }) {
           aria-labelledby="tasks-heading"
           className="rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-2"
         >
-          <h2 id="tasks-heading" className="text-xl">
+          <h3 id="tasks-heading" className="text-xl">
             Tasks
-          </h2>
+          </h3>
           {tasks.length === 0 ? (
             <p className="mt-3 text-muted-foreground">
               No tasks yet. Add some on the board.
@@ -168,9 +161,9 @@ export function SprintDetail({ id }: { id: string }) {
           aria-labelledby="danger-heading"
           className="flex flex-col gap-3 rounded-2xl border border-hairline bg-card p-5 sm:p-6 lg:col-span-2"
         >
-          <h2 id="danger-heading" className="text-xl">
+          <h3 id="danger-heading" className="text-xl">
             Delete sprint
-          </h2>
+          </h3>
           {confirming ? (
             <div className="flex flex-col gap-3">
               <p role="alert">
@@ -203,7 +196,7 @@ export function SprintDetail({ id }: { id: string }) {
             </div>
           )}
         </section>
-      </Container>
-    </>
+      </div>
+    </div>
   );
 }

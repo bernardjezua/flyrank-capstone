@@ -9,6 +9,15 @@ const DOT: Record<Status, string> = {
   done: "bg-status-done",
 };
 
+// Literal class names so Tailwind can see them. Used by the board and its preview.
+export const COLUMN_TOP: Record<Status, string> = {
+  backlog: "border-status-backlog",
+  todo: "border-status-todo",
+  progress: "border-status-progress",
+  review: "border-status-review",
+  done: "border-status-done",
+};
+
 export function StatusDot({ status, className }: { status: Status; className?: string }) {
   return (
     <span

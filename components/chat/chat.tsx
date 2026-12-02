@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowDown, ArrowUp, RotateCcw, Square } from "lucide-react";
+import { ArrowDown, ArrowUp, Square } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -13,50 +13,22 @@ import {
 
 import { Markdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/input";
 import { LogoMark } from "@/components/wordmark";
+import { textOfMessage as textOf } from "@/lib/chat-history";
 
-const STORAGE_KEY = "sprintwise-chat-v1";
 // How close to the bottom still counts as "at the bottom", in px.
 const PIN_THRESHOLD = 64;
 const MAX_INPUT_CHARS = 4000;
 
 const SUGGESTIONS = [
-  "Help me scope a one-week sprint",
-  "Break 'launch a landing page' into tasks",
-  "Give me a quick retro template",
-];
+  { title: "Scope a sprint", text: "Help me scope a one-week sprint" },
+  { title: "Break down a task", text: "Break 'launch a landing page' into tasks" },
+  { title: "Run a retro", text: "Give me a quick retro template" },
+  { title: "Fix a stuck sprint", text: "My sprint is behind. What should I cut?" },
+] as const;
 
 // Created once: a stable transport keeps useChat from resetting between renders.
 const transport = new DefaultChatTransport({ api: "/api/chat" });
-
-function textOf(message: UIMessage) {
-  return message.parts
-    .map((part) => (part.type === "text" ? part.text : ""))
-    .join("");
-}
-
-function loadMessages(): UIMessage[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as UIMessage[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveMessages(messages: UIMessage[]) {
-  try {
-    if (messages.length) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-    } else {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
-  } catch {
-    // Storage can be blocked or full. The chat still works without it.
-  }
-}
 
 function ThinkingDots() {
   return (
@@ -74,22 +46,24 @@ function ThinkingDots() {
 
 const enter = "motion-safe:animate-in motion-safe:fade-in-0 duration-200";
 
+/**
+ * One conversation: messages, composer, stop button, scroll handling.
+ * Mount it with a `key` per conversation so each gets its own useChat state.
+ */
 export function Chat({
-  className = "h-[calc(100dvh-13rem)] min-h-96 max-w-3xl",
+  id,
+  initialMessages,
+  onPersist,
+  onBusyChange,
 }: {
-  /** Sets the height and max width. The default fills the viewport. */
-  className?: string;
+  id: string;
+  initialMessages: UIMessage[];
+  /** Called with the full message list whenever a turn finishes or is stopped. */
+  onPersist: (messages: UIMessage[]) => void;
+  onBusyChange?: (busy: boolean) => void;
 }) {
-  const {
-    messages,
-    sendMessage,
-    status,
-    stop,
-    error,
-    regenerate,
-    setMessages,
-    clearError,
-  } = useChat({ transport });
+  const { messages, sendMessage, status, stop, error, regenerate, clearError } =
+    useChat({ id, transport, messages: initialMessages });
 
   const [input, setInput] = useState("");
   const [stopped, setStopped] = useState(false);
@@ -99,23 +73,28 @@ export function Chat({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // A ref, not state: it is read on every streamed chunk and must not re-render.
   const pinnedRef = useRef(true);
-  // Saving starts at the first user action, so mounting can never overwrite
-  // saved history with the empty initial state before it is restored.
+  // Saving starts at the first user action, so opening a saved chat never
+  // rewrites it and an empty chat is never saved.
   const interactedRef = useRef(false);
 
   const busy = status === "submitted" || status === "streaming";
   const last = messages.at(-1);
 
-  // Restore the conversation after mount so server and first client render match.
   useEffect(() => {
-    setMessages(loadMessages());
-  }, [setMessages]);
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
 
   // Persist only between turns, so we never write a half-streamed message.
   // A stopped reply is saved with whatever text had arrived.
   useEffect(() => {
-    if (interactedRef.current && !busy) saveMessages(messages);
-  }, [busy, messages]);
+    if (interactedRef.current && !busy) onPersist(messages);
+  }, [busy, messages, onPersist]);
+
+  // Land at the end of a restored conversation.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
 
   // Follow the stream only while the reader is already at the bottom.
   useEffect(() => {
@@ -176,18 +155,9 @@ export function Chat({
   }
 
   function handleStop() {
+    interactedRef.current = true;
     stop();
     setStopped(true);
-    textareaRef.current?.focus();
-  }
-
-  function handleNewChat() {
-    interactedRef.current = true;
-    setMessages([]);
-    setStopped(false);
-    clearError();
-    pinnedRef.current = true;
-    setShowJump(false);
     textareaRef.current?.focus();
   }
 
@@ -210,7 +180,7 @@ export function Chat({
     if (message.role === "user") {
       return [
         <li key={message.id} className={`flex justify-end ${enter}`}>
-          <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 break-words whitespace-pre-wrap text-primary-foreground">
+          <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-primary px-5 py-3 text-base leading-relaxed break-words whitespace-pre-wrap text-primary-foreground sm:text-lg">
             <span className="sr-only">You: </span>
             {textOf(message)}
           </p>
@@ -224,8 +194,8 @@ export function Chat({
         key={`reply-${messages[i - 1]?.id}`}
         className={`flex items-start gap-3 ${enter}`}
       >
-        <LogoMark variant="tile" className="mt-0.5 size-8" />
-        <div className="max-w-[88%] rounded-2xl rounded-tl-md bg-muted px-4 py-2.5 leading-relaxed">
+        <LogoMark variant="tile" className="mt-1 size-9" />
+        <div className="min-w-0 max-w-[92%] rounded-3xl rounded-tl-lg border border-hairline bg-card px-5 py-4 text-base leading-relaxed shadow-sm sm:text-lg">
           <span className="sr-only">Coach: </span>
           {text ? <Markdown text={text} /> : <ThinkingDots />}
         </div>
@@ -235,8 +205,8 @@ export function Chat({
   if (awaitingFirstToken && last?.role === "user") {
     items.push(
       <li key={`reply-${last.id}`} className="flex items-start gap-3">
-        <LogoMark variant="tile" className="mt-0.5 size-8" />
-        <div className="rounded-2xl rounded-tl-md bg-muted px-4 py-2.5">
+        <LogoMark variant="tile" className="mt-1 size-9" />
+        <div className="rounded-3xl rounded-tl-lg border border-hairline bg-card px-5 py-4 shadow-sm">
           <span className="sr-only">The coach is thinking</span>
           <ThinkingDots />
         </div>
@@ -245,26 +215,7 @@ export function Chat({
   }
 
   return (
-    <div
-      className={`mx-auto flex w-full ${className} flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground`}
-    >
-      <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-2">
-        <p className="flex items-center gap-2 font-semibold">
-          <LogoMark variant="tile" className="size-6" />
-          Sprintwise Coach
-        </p>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={handleNewChat}
-          disabled={busy || messages.length === 0}
-        >
-          <RotateCcw aria-hidden="true" />
-          New chat
-        </Button>
-      </div>
-
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="relative min-h-0 flex-1">
         <div
           ref={scrollRef}
@@ -274,62 +225,66 @@ export function Chat({
           role="log"
           aria-label="Conversation"
           aria-busy={busy}
-          className="h-full overflow-y-auto overscroll-contain px-4 py-4"
+          className="h-full overflow-y-auto overscroll-contain px-4 py-6 sm:px-8"
         >
-          {messages.length === 0 ? (
-            <div className="flex h-full flex-col items-start justify-end gap-4">
-              <div className="flex flex-col gap-1">
-                <h2 className="text-3xl">What are we planning?</h2>
-                <p className="text-muted-foreground">
-                  Scope a sprint, break down a task or run a retro
-                </p>
+          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
+            {messages.length === 0 ? (
+              <div className="my-auto flex flex-col items-center gap-8 py-8 text-center">
+                <div className="flex flex-col items-center gap-4">
+                  <LogoMark variant="tile" className="size-16" />
+                  <div className="flex flex-col gap-2">
+                    <h2 className="text-3xl sm:text-4xl">What are we planning?</h2>
+                    <p className="text-lg text-muted-foreground">
+                      Scope a sprint, break down a task or run a retro
+                    </p>
+                  </div>
+                </div>
+                <ul className="grid w-full gap-3 sm:grid-cols-2">
+                  {SUGGESTIONS.map(({ title, text }) => (
+                    <li key={title} className="flex">
+                      <button
+                        type="button"
+                        onClick={() => send(text)}
+                        className="flex w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-4 text-left shadow-sm transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:bg-accent hover:shadow-md"
+                      >
+                        <span className="font-heading text-lg font-semibold">{title}</span>
+                        <span className="text-muted-foreground">{text}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="flex flex-wrap gap-2">
-                {SUGGESTIONS.map((suggestion) => (
-                  <li key={suggestion}>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="wrap"
-                      onClick={() => send(suggestion)}
-                    >
-                      {suggestion}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <ul className="flex flex-col gap-4">{items}</ul>
-          )}
+            ) : (
+              <ul className="flex flex-col gap-5">{items}</ul>
+            )}
 
-          {stopped && !busy && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Stopped. Edit your question or send a new one
-            </p>
-          )}
-          {error && (
-            <div
-              role="alert"
-              className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-destructive p-3 text-sm font-medium text-destructive"
-            >
-              <span>Couldn&apos;t get a reply</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => regenerate()}
+            {stopped && !busy && (
+              <p className="mt-4 text-sm text-muted-foreground">
+                Stopped. Edit your question or send a new one
+              </p>
+            )}
+            {error && (
+              <div
+                role="alert"
+                className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-destructive bg-card p-4 font-medium text-destructive"
               >
-                Retry
-              </Button>
-            </div>
-          )}
+                <span>Couldn&apos;t get a reply</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => regenerate()}
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
 
         {showJump && (
           <Button
             type="button"
-            variant="default"
             size="sm"
             onClick={jumpToLatest}
             className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-lg"
@@ -346,39 +301,44 @@ export function Chat({
         {announcement}
       </p>
 
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-end gap-2 border-t border-hairline p-3"
-      >
-        <label htmlFor="chat-input" className="sr-only">
-          Message to Sprintwise Coach
-        </label>
-        <Textarea
-          id="chat-input"
-          ref={textareaRef}
-          rows={1}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Message the coach"
-          maxLength={MAX_INPUT_CHARS}
-          enterKeyHint="send"
-          className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none"
-        />
-        {busy ? (
-          <Button type="button" variant="outline" onClick={handleStop}>
-            <Square aria-hidden="true" className="fill-current" />
-            <span>
-              Stop<span className="sr-only"> generating</span>
-            </span>
-          </Button>
-        ) : (
-          <Button type="submit" disabled={!input.trim()}>
-            <ArrowUp aria-hidden="true" />
-            <span>Send</span>
-          </Button>
-        )}
-      </form>
+      <div className="px-4 pb-4 sm:px-8 sm:pb-6">
+        <form
+          onSubmit={handleSubmit}
+          className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-3xl border border-border bg-card p-2 shadow-lg"
+        >
+          <label htmlFor="chat-input" className="sr-only">
+            Message to Sprintwise Coach
+          </label>
+          <textarea
+            id="chat-input"
+            ref={textareaRef}
+            rows={1}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Message the coach"
+            maxLength={MAX_INPUT_CHARS}
+            enterKeyHint="send"
+            className="field-sizing-content max-h-48 min-h-12 flex-1 resize-none rounded-2xl bg-transparent px-4 py-3 text-base placeholder:text-muted-foreground sm:text-lg"
+          />
+          {busy ? (
+            <Button type="button" variant="outline" size="lg" onClick={handleStop}>
+              <Square aria-hidden="true" className="fill-current" />
+              <span>
+                Stop<span className="sr-only"> generating</span>
+              </span>
+            </Button>
+          ) : (
+            <Button type="submit" size="lg" disabled={!input.trim()}>
+              <ArrowUp aria-hidden="true" />
+              <span>Send</span>
+            </Button>
+          )}
+        </form>
+        <p className="mx-auto mt-2 max-w-3xl text-center text-xs text-muted-foreground">
+          Replies are generated by Gemini and can be wrong. Check anything important
+        </p>
+      </div>
     </div>
   );
 }

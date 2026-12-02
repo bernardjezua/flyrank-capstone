@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 
-import { PageHeader } from "@/components/page-header";
-import { SprintForm } from "@/components/sprints/sprint-form";
+import { SprintsWorkspace } from "@/components/sprints/sprints-workspace";
 
 export const metadata: Metadata = { title: "New sprint" };
 
 export default function NewSprintPage() {
   return (
     <>
-      <PageHeader
-        title="New sprint"
-        description="Name your sprint, set its dates and write its goal."
-      />
-      <SprintForm />
+      <h1 className="sr-only">New sprint</h1>
+      <SprintsWorkspace mode="new" />
     </>
   );
 }

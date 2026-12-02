@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 
-import { Chat } from "@/components/chat/chat";
-import { Container } from "@/components/container";
-import { PageHeader } from "@/components/page-header";
+import { ChatWorkspace } from "@/components/chat/chat-workspace";
 
 export const metadata: Metadata = {
   title: "Sprint coach",
@@ -12,13 +10,8 @@ export const metadata: Metadata = {
 export default function ChatPage() {
   return (
     <>
-      <PageHeader
-        title="Sprint coach"
-        description="Describe the work and get a plan you can edit. Replies are generated live."
-      />
-      <Container className="py-8">
-        <Chat className="h-[calc(100dvh-22rem)] min-h-[28rem] max-w-3xl" />
-      </Container>
+      <h1 className="sr-only">Sprint coach</h1>
+      <ChatWorkspace />
     </>
   );
 }

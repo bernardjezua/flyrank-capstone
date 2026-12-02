@@ -5,12 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 
-import { Container } from "@/components/container";
-import { Loading } from "@/components/empty-state";
+import { DayTicks } from "@/components/day-ticks";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
-import { DayTicks } from "@/components/day-ticks";
 import {
   addDays,
   endDate,
@@ -29,15 +27,10 @@ import {
   type SprintFormValues,
 } from "@/lib/sprintwise";
 
+/** The new-sprint form with a live preview. Lives inside the sprints workspace. */
 export function SprintForm() {
   const data = useSprintwise();
-  if (!data) {
-    return (
-      <Container>
-        <Loading label="Loading…" />
-      </Container>
-    );
-  }
+  if (!data) return null;
   return (
     <Form
       defaultName={`Sprint ${data.sprints.length + 1}`}
@@ -85,92 +78,101 @@ function Form({
   }
 
   return (
-    <Container className="grid items-start gap-6 py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        noValidate
-        className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-8"
-      >
-        <Field label="Name" error={errors.name?.message}>
-          {(control) => <Input {...control} {...form.register("name")} autoComplete="off" />}
-        </Field>
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto grid w-full max-w-5xl items-start gap-6 p-4 sm:p-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="lg:col-span-2">
+          <h2 className="text-3xl sm:text-4xl">New sprint</h2>
+          <p className="mt-2 text-lg text-muted-foreground">
+            Name your sprint, set its dates and write its goal.
+          </p>
+        </div>
 
-        <Field
-          label="Goal"
-          hint="One sentence on what this sprint is for. Optional"
-          error={errors.goal?.message}
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-8"
         >
-          {(control) => (
-            <Textarea
-              {...control}
-              {...form.register("goal")}
-              rows={3}
-              className="min-h-24"
-              placeholder="Ship the first version of the board"
-            />
-          )}
-        </Field>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Start date" error={errors.start?.message}>
-            {(control) => <Input type="date" {...control} {...form.register("start")} />}
+          <Field label="Name" error={errors.name?.message}>
+            {(control) => <Input {...control} {...form.register("name")} autoComplete="off" />}
           </Field>
+
           <Field
-            label="Length"
-            hint={ends ? `Ends ${ends}` : undefined}
-            error={errors.days?.message}
+            label="Goal"
+            hint="One sentence on what this sprint is for. Optional"
+            error={errors.goal?.message}
           >
             {(control) => (
-              <Select {...control} {...form.register("days")}>
-                {SPRINT_LENGTHS.map((d) => (
-                  <option key={d} value={d}>
-                    {d} days
-                  </option>
-                ))}
-              </Select>
+              <Textarea
+                {...control}
+                {...form.register("goal")}
+                rows={3}
+                className="min-h-24"
+                placeholder="Ship the first version of the board"
+              />
             )}
           </Field>
-        </div>
 
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Button type="submit" size="lg" disabled={isSubmitting}>
-            Create sprint
-          </Button>
-          <Link href="/sprints" className={buttonVariants({ variant: "outline", size: "lg" })}>
-            Cancel
-          </Link>
-        </div>
-      </form>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Start date" error={errors.start?.message}>
+              {(control) => <Input type="date" {...control} {...form.register("start")} />}
+            </Field>
+            <Field
+              label="Length"
+              hint={ends ? `Ends ${ends}` : undefined}
+              error={errors.days?.message}
+            >
+              {(control) => (
+                <Select {...control} {...form.register("days")}>
+                  {SPRINT_LENGTHS.map((d) => (
+                    <option key={d} value={d}>
+                      {d} days
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          </div>
 
-      <aside
-        aria-labelledby="preview-heading"
-        className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-6"
-      >
-        <h2 id="preview-heading" className="text-xl">
-          Preview
-        </h2>
-        <p className="font-heading text-2xl font-semibold break-words">
-          {name.trim() || "Untitled sprint"}
-        </p>
-        {valid ? (
-          <>
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {formatRange(start, length)} · {length} days
-            </p>
-            <DayTicks
-              labels={ticks}
-              today={todayIndex(start, length, toIso(new Date()))}
-              label="Days of the new sprint"
-            />
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">Pick a start date to see the days</p>
-        )}
-        <p className="border-t border-hairline pt-4 text-sm text-muted-foreground">
-          Short sprints are easier to finish. If the goal needs more than one
-          sentence, split the sprint.
-        </p>
-      </aside>
-    </Container>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Button type="submit" size="lg" disabled={isSubmitting}>
+              Create sprint
+            </Button>
+            <Link href="/sprints" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              Cancel
+            </Link>
+          </div>
+        </form>
+
+        <aside
+          aria-labelledby="preview-heading"
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-0"
+        >
+          <h3 id="preview-heading" className="text-xl">
+            Preview
+          </h3>
+          <p className="font-heading text-2xl font-semibold break-words">
+            {name.trim() || "Untitled sprint"}
+          </p>
+          {valid ? (
+            <>
+              <p className="text-sm text-muted-foreground tabular-nums">
+                {formatRange(start, length)} · {length} days
+              </p>
+              <DayTicks
+                labels={ticks}
+                today={todayIndex(start, length, toIso(new Date()))}
+                label="Days of the new sprint"
+              />
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Pick a start date to see the days</p>
+          )}
+          <p className="border-t border-hairline pt-4 text-sm text-muted-foreground">
+            Short sprints are easier to finish. If the goal needs more than one
+            sentence, split the sprint.
+          </p>
+        </aside>
+      </div>
+    </div>
   );
 }
