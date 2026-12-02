@@ -1,0 +1,64 @@
+/** Copy for the landing page sections that are data-driven. Plain data, server-safe. */
+
+export const stack = [
+  { mark: "Nx", name: "Next.js 16", role: "App Router framework" },
+  { mark: "Re", name: "React 19", role: "UI library" },
+  { mark: "TS", name: "TypeScript", role: "Strict mode throughout" },
+  { mark: "Tw", name: "Tailwind CSS 4", role: "Design tokens and styling" },
+  { mark: "Ui", name: "shadcn/ui + Base UI", role: "Accessible primitives" },
+  { mark: "Zd", name: "React Hook Form + Zod", role: "Validated forms" },
+  { mark: "AI", name: "Vercel AI SDK", role: "Streaming chat" },
+  { mark: "Gm", name: "Google Gemini", role: "Powers the sprint coach" },
+  { mark: "Vt", name: "Vitest + Testing Library", role: "Tests" },
+  { mark: "Vc", name: "Vercel", role: "Hosting and previews" },
+] as const;
+
+export const reasons = [
+  {
+    title: "Built for one person",
+    text: "No seats, roles or permissions to set up. Open it and start planning your own week.",
+  },
+  {
+    title: "One sprint at a time",
+    text: "The board shows the current sprint only, so nothing else competes for your attention.",
+  },
+  {
+    title: "Your data stays with you",
+    text: "There is no account to create. Sprints and tasks are saved in your browser.",
+  },
+  {
+    title: "A coach when you want one",
+    text: "Ask the AI coach to scope, split and review the work, or ignore it and just use the board.",
+  },
+] as const;
+
+export const faq = [
+  {
+    q: "Is Sprintwise free to use?",
+    a: "Yes. Every screen works without an account or a payment, including the sprint coach demo.",
+  },
+  {
+    q: "Where is my data stored?",
+    a: "In your browser, using local storage. Nothing is sent to a server except the messages you type to the coach. Clearing site data erases your sprints, and Settings has a reset button that restores the example sprint.",
+  },
+  {
+    q: "Can I use it on my phone?",
+    a: "Yes. The layout is built from 360 pixels up. Your data lives in one browser on one device, so a sprint planned on your laptop will not appear on your phone.",
+  },
+  {
+    q: "What powers the sprint coach?",
+    a: "Google Gemini, called through the Vercel AI SDK. Replies stream in as they are generated, and you can stop one at any time. Your messages go to the model provider, so do not paste anything confidential.",
+  },
+  {
+    q: "How long can a sprint be?",
+    a: "Five, seven, ten or fourteen days. Pick a default in Settings and change it for any single sprint when you create it.",
+  },
+  {
+    q: "Can I drag tasks between columns?",
+    a: "Not yet. Each card has arrow buttons that move it one column left or right, and they work from the keyboard and with screen readers.",
+  },
+  {
+    q: "Can I share a sprint with my team?",
+    a: "Not today. Sprintwise is a personal tool, so a sprint lives in your own browser. Sharing would need accounts and a database, which is on the list for later.",
+  },
+] as const;

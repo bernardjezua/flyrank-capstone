@@ -6,13 +6,13 @@ The app is **Sprintwise**, a personal site for tracking work sprints.
 
 ## Status
 
-App shell and routing are in place: brand tokens, header navigation and placeholder screens for the board, sprints, new sprint, sprint details, settings and a health check. A streaming AI chat lives at `/chat`. The board itself comes next.
+Every screen is built: a landing page, the board, sprints (list, new, details), settings, the streaming sprint coach at `/chat` and a health check. Sprints and tasks live in the browser (`localStorage`), so there is no database to set up.
 
 ## Stack
 
 - Node.js (LTS), TypeScript (strict)
 - Next.js (App Router), Tailwind CSS v4, shadcn/ui
-- Playfair Display (headings) and Figtree (body) via `next/font`
+- Space Grotesk (headings) and Figtree (body) via `next/font`
 - react-hook-form + zod
 - Vitest + Testing Library
 - Git with Conventional Commits
@@ -50,7 +50,7 @@ Copy `.env.example` to `.env.local`. Never commit real values.
 
 ## Typography
 
-Headings use Playfair Display and body text uses Figtree. Proxima Nova is a licensed font, so Figtree stands in for it. To use the real thing, add your Adobe Fonts kit stylesheet (family name `proxima-nova`) to `app/layout.tsx`; the `--font-sans` stack in `app/globals.css` already prefers it.
+Headings use Space Grotesk and body text uses Figtree. Proxima Nova is a licensed font, so Figtree stands in for it. To use the real thing, add your Adobe Fonts kit stylesheet (family name `proxima-nova`) to `app/layout.tsx`; the `--font-sans` stack in `app/globals.css` already prefers it.
 
 ## Streaming chat
 
