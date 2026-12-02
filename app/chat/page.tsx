@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function ChatPage() {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">Sprint coach</h1>
+      <h1 className="text-4xl">Sprint coach</h1>
       <Chat />
     </div>
   );

@@ -70,10 +70,14 @@ function ThinkingDots() {
   );
 }
 
-const enter =
-  "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1";
+const enter = "motion-safe:animate-in motion-safe:fade-in-0 duration-200";
 
-export function Chat() {
+export function Chat({
+  className = "h-[calc(100dvh-13rem)] min-h-96 max-w-3xl",
+}: {
+  /** Sets the height and max width. The default fills the viewport. */
+  className?: string;
+}) {
   const {
     messages,
     sendMessage,
@@ -204,7 +208,7 @@ export function Chat() {
     if (message.role === "user") {
       return [
         <li key={message.id} className={`flex justify-end ${enter}`}>
-          <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 break-words whitespace-pre-wrap text-primary-foreground">
+          <p className="max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-4 py-2 break-words whitespace-pre-wrap text-secondary-foreground">
             <span className="sr-only">You: </span>
             {textOf(message)}
           </p>
@@ -218,7 +222,7 @@ export function Chat() {
         key={`reply-${messages[i - 1]?.id}`}
         className={`flex justify-start ${enter}`}
       >
-        <div className="max-w-[92%] rounded-2xl rounded-bl-sm border border-border bg-card px-4 py-2 text-card-foreground">
+        <div className="max-w-[92%] py-2 leading-relaxed">
           <span className="sr-only">Coach: </span>
           {text ? <Markdown text={text} /> : <ThinkingDots />}
         </div>
@@ -228,7 +232,7 @@ export function Chat() {
   if (awaitingFirstToken && last?.role === "user") {
     items.push(
       <li key={`reply-${last.id}`} className="flex justify-start">
-        <div className="rounded-2xl rounded-bl-sm border border-border bg-card px-4 py-2">
+        <div className="py-2">
           <span className="sr-only">The coach is thinking</span>
           <ThinkingDots />
         </div>
@@ -237,9 +241,9 @@ export function Chat() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-13rem)] min-h-96 w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-background">
-      <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
-        <p className="text-sm text-muted-foreground">Sprintwise Coach</p>
+    <div className={`mx-auto flex w-full ${className} flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground`}>
+      <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-2">
+        <p className="text-sm font-medium">Sprintwise Coach</p>
         <Button
           type="button"
           variant="ghost"
@@ -266,9 +270,12 @@ export function Chat() {
         >
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-start justify-end gap-3">
-              <p className="text-muted-foreground">
-                Ask anything about planning or running a sprint.
-              </p>
+              <div className="flex flex-col gap-1">
+                <h2 className="text-3xl">What are we planning?</h2>
+                <p className="text-muted-foreground">
+                  Scope a sprint, break down a task or run a retro
+                </p>
+              </div>
               <ul className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((suggestion) => (
                   <li key={suggestion}>
@@ -290,7 +297,7 @@ export function Chat() {
 
           {stopped && !busy && (
             <p className="mt-3 text-sm text-muted-foreground">
-              Stopped. Edit your question or send a new one.
+              Stopped. Edit your question or send a new one
             </p>
           )}
           {error && (
@@ -298,7 +305,7 @@ export function Chat() {
               role="alert"
               className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-destructive p-3 text-sm text-destructive"
             >
-              <span>Couldn&apos;t get a reply. Please try again.</span>
+              <span>Couldn&apos;t get a reply</span>
               <Button
                 type="button"
                 variant="outline"
@@ -333,7 +340,7 @@ export function Chat() {
 
       <form
         onSubmit={handleSubmit}
-        className="flex items-end gap-2 border-t border-border p-3"
+        className="flex items-end gap-2 border-t border-hairline p-3"
       >
         <label htmlFor="chat-input" className="sr-only">
           Message to Sprintwise Coach
@@ -345,10 +352,10 @@ export function Chat() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask about your sprint…"
+          placeholder="Message the coach"
           maxLength={MAX_INPUT_CHARS}
           enterKeyHint="send"
-          className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-base placeholder:text-muted-foreground"
+          className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-base transition-colors placeholder:text-muted-foreground"
         />
         {busy ? (
           <Button
