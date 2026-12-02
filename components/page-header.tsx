@@ -14,11 +14,11 @@ export function PageHeader({
 }) {
   return (
     <div className="border-b border-hairline bg-card">
-      <Container className="flex flex-col gap-4 py-8 sm:flex-row sm:items-end sm:justify-between sm:py-10">
-        <div className="flex max-w-2xl flex-col gap-2">
-          <h1 className="text-3xl sm:text-4xl">{title}</h1>
+      <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex max-w-2xl flex-col gap-1">
+          <h1 className="text-2xl">{title}</h1>
           {description && (
-            <p className="text-lg text-muted-foreground">{description}</p>
+            <p className="text-sm text-muted-foreground">{description}</p>
           )}
         </div>
         {actions && <div className="flex flex-wrap gap-3">{actions}</div>}

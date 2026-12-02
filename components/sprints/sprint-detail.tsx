@@ -64,32 +64,32 @@ export function SprintDetail({ id }: { id: string }) {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto grid w-full max-w-5xl gap-6 p-4 sm:p-8 lg:grid-cols-[2fr_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl gap-4 p-4 sm:p-5 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-wrap items-start justify-between gap-4 lg:col-span-2">
           <div className="min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-3xl sm:text-4xl">{sprint.name}</h2>
+              <h2 className="text-xl">{sprint.name}</h2>
               <PhaseBadge phase={phase} />
             </div>
-            <p className="mt-2 text-lg text-muted-foreground">
-              {sprint.goal || "No goal set for this sprint"}
+            <p className="mt-1 text-sm text-muted-foreground">
+              {sprint.goal || "No goal set"}
             </p>
           </div>
           <Link
             href="/board"
             onClick={() => actions.setActiveSprint(sprint.id)}
-            className={buttonVariants({ size: "lg" })}
+            className={buttonVariants()}
           >
-            Open on the board
+            Open board
           </Link>
         </div>
 
         <section
           aria-labelledby="schedule-heading"
-          className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 id="schedule-heading" className="text-xl">
+            <h3 id="schedule-heading" className="text-base">
               Schedule
             </h3>
             <span className="text-sm text-muted-foreground tabular-nums">
@@ -107,16 +107,16 @@ export function SprintDetail({ id }: { id: string }) {
 
         <section
           aria-labelledby="counts-heading"
-          className="rounded-2xl border border-border bg-card p-5 sm:p-6"
+          className="rounded-2xl border border-border bg-card p-4"
         >
-          <h3 id="counts-heading" className="text-xl">
+          <h3 id="counts-heading" className="text-base">
             By column
           </h3>
-          <dl className="mt-4 flex flex-col">
+          <dl className="mt-3 flex flex-col text-sm">
             {STATUSES.map((status) => (
               <div
                 key={status}
-                className="flex items-center gap-3 border-b border-hairline py-2.5 last:border-b-0"
+                className="flex items-center gap-3 border-b border-hairline py-2 last:border-b-0"
               >
                 <StatusDot status={status} />
                 <dt className="flex-1">{STATUS_LABEL[status]}</dt>
@@ -130,21 +130,19 @@ export function SprintDetail({ id }: { id: string }) {
 
         <section
           aria-labelledby="tasks-heading"
-          className="rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-2"
+          className="rounded-2xl border border-border bg-card p-4 lg:col-span-2"
         >
-          <h3 id="tasks-heading" className="text-xl">
+          <h3 id="tasks-heading" className="text-base">
             Tasks
           </h3>
           {tasks.length === 0 ? (
-            <p className="mt-3 text-muted-foreground">
-              No tasks yet. Add some on the board.
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">No tasks yet</p>
           ) : (
-            <ul className="mt-4 flex flex-col">
+            <ul className="mt-3 flex flex-col text-sm">
               {tasks.map((task) => (
                 <li
                   key={task.id}
-                  className="flex items-center gap-3 border-b border-hairline py-3 last:border-b-0"
+                  className="flex items-center gap-3 border-b border-hairline py-2 last:border-b-0"
                 >
                   <StatusDot status={task.status} />
                   <span className="min-w-0 flex-1 break-words">{task.title}</span>
@@ -159,16 +157,15 @@ export function SprintDetail({ id }: { id: string }) {
 
         <section
           aria-labelledby="danger-heading"
-          className="flex flex-col gap-3 rounded-2xl border border-hairline bg-card p-5 sm:p-6 lg:col-span-2"
+          className="flex flex-col gap-3 rounded-2xl border border-hairline bg-card p-4 lg:col-span-2"
         >
-          <h3 id="danger-heading" className="text-xl">
-            Delete sprint
+          <h3 id="danger-heading" className="text-base">
+            Delete
           </h3>
           {confirming ? (
             <div className="flex flex-col gap-3">
               <p role="alert">
-                Delete “{sprint.name}” and its {tasks.length} tasks? This cannot
-                be undone.
+                Delete “{sprint.name}” and {tasks.length} tasks? No undo.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button
@@ -180,10 +177,10 @@ export function SprintDetail({ id }: { id: string }) {
                   }}
                 >
                   <Trash2 aria-hidden />
-                  Yes, delete it
+                  Delete
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
-                  Keep it
+                  Cancel
                 </Button>
               </div>
             </div>
@@ -191,7 +188,7 @@ export function SprintDetail({ id }: { id: string }) {
             <div>
               <Button type="button" variant="destructive" onClick={() => setConfirming(true)}>
                 <Trash2 aria-hidden />
-                Delete this sprint
+                Delete sprint
               </Button>
             </div>
           )}

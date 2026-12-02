@@ -26,12 +26,12 @@ const buttonVariants = cva(
           "border-transparent text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 px-5",
-        sm: "h-9 px-4 text-[0.8125rem]",
+        default: "h-10 px-4",
+        sm: "h-8 px-3 text-[0.8125rem]",
         lg: "h-12 px-7 text-base",
-        wrap: "min-h-11 px-5 py-2 text-left",
-        icon: "size-11",
-        "icon-sm": "size-9",
+        wrap: "min-h-10 px-4 py-2 text-left",
+        icon: "size-10",
+        "icon-sm": "size-8",
       },
     },
     defaultVariants: {

@@ -115,10 +115,10 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-4 border-b border-hairline bg-card px-4 py-4 sm:px-6">
+      <div className="flex flex-col gap-3 border-b border-hairline bg-card px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <h2 className="truncate text-2xl sm:text-3xl">{sprint.name}</h2>
+            <h2 className="truncate text-xl">{sprint.name}</h2>
             <p className="text-sm text-muted-foreground">
               <span className="tabular-nums">{formatRange(sprint.start, sprint.days)}</span>
               {sprint.goal && <> · {sprint.goal}</>}
@@ -183,7 +183,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
         role="region"
         aria-label="Board columns"
         tabIndex={0}
-        className="relative flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto p-4 sm:px-6 lg:grid lg:grid-cols-5 lg:overflow-x-visible"
+        className="relative flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto p-3 sm:px-5 lg:grid lg:grid-cols-5 lg:overflow-x-visible"
       >
         {STATUSES.map((status) => {
           const inColumn = tasks.filter((t) => t.status === status);
@@ -197,7 +197,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
                 COLUMN_TOP[status],
               )}
             >
-              <h3 className="flex items-center gap-2 px-1 text-base">
+              <h3 className="flex items-center gap-2 px-1 text-sm">
                 <StatusDot status={status} />
                 <span id={headingId}>{STATUS_LABEL[status]}</span>
                 <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">
@@ -240,8 +240,8 @@ function TaskCard({
   const prev = nextStatus(task.status, -1);
   const next = nextStatus(task.status, 1);
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-hairline bg-card p-3 shadow-sm">
-      <p className="break-words">{task.title}</p>
+    <li className="flex flex-col gap-2 rounded-xl border border-hairline bg-card p-2.5 shadow-sm">
+      <p className="text-sm break-words">{task.title}</p>
       <div className="flex items-center gap-1">
         <Button
           type="button"

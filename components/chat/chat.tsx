@@ -180,7 +180,7 @@ export function Chat({
     if (message.role === "user") {
       return [
         <li key={message.id} className={`flex justify-end ${enter}`}>
-          <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-primary px-5 py-3 text-base leading-relaxed break-words whitespace-pre-wrap text-primary-foreground sm:text-lg">
+          <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-base leading-relaxed break-words whitespace-pre-wrap text-primary-foreground">
             <span className="sr-only">You: </span>
             {textOf(message)}
           </p>
@@ -194,8 +194,8 @@ export function Chat({
         key={`reply-${messages[i - 1]?.id}`}
         className={`flex items-start gap-3 ${enter}`}
       >
-        <LogoMark variant="tile" className="mt-1 size-9" />
-        <div className="min-w-0 max-w-[92%] rounded-3xl rounded-tl-lg border border-hairline bg-card px-5 py-4 text-base leading-relaxed shadow-sm sm:text-lg">
+        <LogoMark variant="tile" className="mt-0.5 size-7" />
+        <div className="min-w-0 max-w-[92%] rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 text-base leading-relaxed shadow-sm">
           <span className="sr-only">Coach: </span>
           {text ? <Markdown text={text} /> : <ThinkingDots />}
         </div>
@@ -205,8 +205,8 @@ export function Chat({
   if (awaitingFirstToken && last?.role === "user") {
     items.push(
       <li key={`reply-${last.id}`} className="flex items-start gap-3">
-        <LogoMark variant="tile" className="mt-1 size-9" />
-        <div className="rounded-3xl rounded-tl-lg border border-hairline bg-card px-5 py-4 shadow-sm">
+        <LogoMark variant="tile" className="mt-0.5 size-7" />
+        <div className="rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 shadow-sm">
           <span className="sr-only">The coach is thinking</span>
           <ThinkingDots />
         </div>
@@ -225,37 +225,32 @@ export function Chat({
           role="log"
           aria-label="Conversation"
           aria-busy={busy}
-          className="h-full overflow-y-auto overscroll-contain px-4 py-6 sm:px-8"
+          className="h-full overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"
         >
           <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
             {messages.length === 0 ? (
-              <div className="my-auto flex flex-col items-center gap-8 py-8 text-center">
-                <div className="flex flex-col items-center gap-4">
-                  <LogoMark variant="tile" className="size-16" />
-                  <div className="flex flex-col gap-2">
-                    <h2 className="text-3xl sm:text-4xl">What are we planning?</h2>
-                    <p className="text-lg text-muted-foreground">
-                      Scope a sprint, break down a task or run a retro
-                    </p>
-                  </div>
+              <div className="my-auto flex flex-col items-center gap-5 py-4 text-center">
+                <div className="flex flex-col items-center gap-2.5">
+                  <LogoMark variant="tile" className="size-10" />
+                  <h2 className="text-2xl">What are we planning?</h2>
                 </div>
-                <ul className="grid w-full gap-3 sm:grid-cols-2">
+                <ul className="grid w-full gap-2 sm:grid-cols-2">
                   {SUGGESTIONS.map(({ title, text }) => (
                     <li key={title} className="flex">
                       <button
                         type="button"
                         onClick={() => send(text)}
-                        className="flex w-full flex-col items-start gap-1 rounded-2xl border border-border bg-card p-4 text-left shadow-sm transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:bg-accent hover:shadow-md"
+                        className="flex w-full flex-col items-start gap-0.5 rounded-xl border border-border bg-card p-3 text-left shadow-sm transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:bg-accent hover:shadow-md"
                       >
-                        <span className="font-heading text-lg font-semibold">{title}</span>
-                        <span className="text-muted-foreground">{text}</span>
+                        <span className="text-[0.9375rem] font-semibold">{title}</span>
+                        <span className="text-sm text-muted-foreground">{text}</span>
                       </button>
                     </li>
                   ))}
                 </ul>
               </div>
             ) : (
-              <ul className="flex flex-col gap-5">{items}</ul>
+              <ul className="flex flex-col gap-4">{items}</ul>
             )}
 
             {stopped && !busy && (
@@ -301,10 +296,10 @@ export function Chat({
         {announcement}
       </p>
 
-      <div className="px-4 pb-4 sm:px-8 sm:pb-6">
+      <div className="px-4 pb-3 sm:px-6">
         <form
           onSubmit={handleSubmit}
-          className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-3xl border border-border bg-card p-2 shadow-lg"
+          className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-md"
         >
           <label htmlFor="chat-input" className="sr-only">
             Message to Sprintwise Coach
@@ -319,24 +314,24 @@ export function Chat({
             placeholder="Message the coach"
             maxLength={MAX_INPUT_CHARS}
             enterKeyHint="send"
-            className="field-sizing-content max-h-48 min-h-12 flex-1 resize-none rounded-2xl bg-transparent px-4 py-3 text-base placeholder:text-muted-foreground sm:text-lg"
+            className="field-sizing-content max-h-48 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-3 py-2 text-[16px] placeholder:text-muted-foreground"
           />
           {busy ? (
-            <Button type="button" variant="outline" size="lg" onClick={handleStop}>
+            <Button type="button" variant="outline" onClick={handleStop}>
               <Square aria-hidden="true" className="fill-current" />
               <span>
                 Stop<span className="sr-only"> generating</span>
               </span>
             </Button>
           ) : (
-            <Button type="submit" size="lg" disabled={!input.trim()}>
+            <Button type="submit" disabled={!input.trim()}>
               <ArrowUp aria-hidden="true" />
               <span>Send</span>
             </Button>
           )}
         </form>
-        <p className="mx-auto mt-2 max-w-3xl text-center text-xs text-muted-foreground">
-          Replies are generated by Gemini and can be wrong. Check anything important
+        <p className="mx-auto mt-1.5 max-w-3xl text-center text-xs text-muted-foreground">
+          Gemini can make mistakes. Check important info
         </p>
       </div>
     </div>

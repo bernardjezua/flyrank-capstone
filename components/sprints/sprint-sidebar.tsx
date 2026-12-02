@@ -36,7 +36,7 @@ export function SprintSidebar({
   return (
     <>
       <div className="px-4 pt-2 pb-3 lg:pt-4">
-        <p className="font-heading text-xl font-semibold">Sprints</p>
+        <p className="font-heading text-base font-semibold">Sprints</p>
       </div>
       <div className="px-4 pb-3">
         <Link
@@ -59,12 +59,12 @@ export function SprintSidebar({
               const body = (
                 <>
                   <span className="flex items-start justify-between gap-2">
-                    <span className={cn("truncate", isActive && "font-semibold")}>
+                    <span className={cn("truncate text-sm", isActive && "font-semibold")}>
                       {sprint.name}
                     </span>
                     <PhaseBadge phase={phaseOf(sprint.start, sprint.days, today)} />
                   </span>
-                  <span className="text-sm text-muted-foreground tabular-nums">
+                  <span className="text-xs text-muted-foreground tabular-nums">
                     {formatRange(sprint.start, sprint.days)}
                   </span>
                   <ProgressBar
@@ -75,7 +75,7 @@ export function SprintSidebar({
                 </>
               );
               const className = cn(
-                "flex w-full flex-col gap-1.5 rounded-2xl px-3 py-3 text-left transition-colors",
+                "flex w-full flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition-colors",
                 isActive ? "bg-accent" : "hover:bg-accent/60",
               );
               return (

@@ -79,18 +79,13 @@ function Form({
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto grid w-full max-w-5xl items-start gap-6 p-4 sm:p-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="lg:col-span-2">
-          <h2 className="text-3xl sm:text-4xl">New sprint</h2>
-          <p className="mt-2 text-lg text-muted-foreground">
-            Name your sprint, set its dates and write its goal.
-          </p>
-        </div>
+      <div className="mx-auto grid w-full max-w-6xl items-start gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <h2 className="text-xl lg:col-span-2">New sprint</h2>
 
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           noValidate
-          className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-8"
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
         >
           <Field label="Name" error={errors.name?.message}>
             {(control) => <Input {...control} {...form.register("name")} autoComplete="off" />}
@@ -98,7 +93,7 @@ function Form({
 
           <Field
             label="Goal"
-            hint="One sentence on what this sprint is for. Optional"
+            hint="One sentence. Optional"
             error={errors.goal?.message}
           >
             {(control) => (
@@ -112,7 +107,7 @@ function Form({
             )}
           </Field>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Start date" error={errors.start?.message}>
               {(control) => <Input type="date" {...control} {...form.register("start")} />}
             </Field>
@@ -134,10 +129,10 @@ function Form({
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <Button type="submit" size="lg" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               Create sprint
             </Button>
-            <Link href="/sprints" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Link href="/sprints" className={buttonVariants({ variant: "outline" })}>
               Cancel
             </Link>
           </div>
@@ -145,12 +140,12 @@ function Form({
 
         <aside
           aria-labelledby="preview-heading"
-          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-0"
+          className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-0"
         >
-          <h3 id="preview-heading" className="text-xl">
+          <h3 id="preview-heading" className="text-base">
             Preview
           </h3>
-          <p className="font-heading text-2xl font-semibold break-words">
+          <p className="font-heading text-lg font-semibold break-words">
             {name.trim() || "Untitled sprint"}
           </p>
           {valid ? (
@@ -165,12 +160,9 @@ function Form({
               />
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Pick a start date to see the days</p>
+            <p className="text-sm text-muted-foreground">Pick a start date</p>
           )}
-          <p className="border-t border-hairline pt-4 text-sm text-muted-foreground">
-            Short sprints are easier to finish. If the goal needs more than one
-            sentence, split the sprint.
-          </p>
+          
         </aside>
       </div>
     </div>

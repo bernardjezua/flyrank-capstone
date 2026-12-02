@@ -87,7 +87,7 @@ export default function HealthPage() {
     <>
       <PageHeader
         title="Health check"
-        description="Fetches live data on the server to confirm the deployment can reach the network and render it."
+        description="Live data fetched on the server"
       />
       <Container className="py-8">
         <div className="flex max-w-3xl flex-col gap-4">

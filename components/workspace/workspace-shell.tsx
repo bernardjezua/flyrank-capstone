@@ -36,6 +36,7 @@ export function WorkspaceShell({
 
   return (
     <div
+      data-workspace=""
       onKeyDown={onKeyDown}
       className="relative mx-auto flex h-[calc(100dvh-4.1rem)] w-full max-w-[110rem] border-b border-hairline bg-background"
     >

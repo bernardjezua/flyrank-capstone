@@ -47,7 +47,7 @@ export function ChatWorkspace() {
       sidebar={(closeDrawer) => (
         <>
           <div className="px-4 pt-2 pb-3 lg:pt-4">
-            <p className="font-heading text-xl font-semibold">Sprint coach</p>
+            <p className="font-heading text-base font-semibold">Sprint coach</p>
           </div>
           <div className="px-4 pb-3">
             <Button
@@ -71,7 +71,7 @@ export function ChatWorkspace() {
                   <li
                     key={c.id}
                     className={cn(
-                      "flex items-center gap-1 rounded-2xl pr-1 transition-colors",
+                      "flex items-center gap-1 rounded-xl pr-1 transition-colors",
                       isActive ? "bg-accent" : "hover:bg-accent/60",
                     )}
                   >
@@ -83,7 +83,7 @@ export function ChatWorkspace() {
                         chatActions.select(c.id);
                         closeDrawer();
                       }}
-                      className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 text-left disabled:opacity-60"
+                      className="flex min-h-9 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 text-left text-sm disabled:opacity-60"
                     >
                       <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                       <span className={cn("truncate", isActive && "font-semibold")}>{c.title}</span>
@@ -106,8 +106,8 @@ export function ChatWorkspace() {
               })}
             </ul>
           </nav>
-          <p className="border-t border-hairline px-4 py-3 text-sm text-muted-foreground">
-            Chats are saved in this browser only
+          <p className="border-t border-hairline px-4 py-3 text-xs text-muted-foreground">
+            Saved in this browser
           </p>
         </>
       )}

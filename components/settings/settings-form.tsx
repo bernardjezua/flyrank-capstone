@@ -53,26 +53,23 @@ function Settings({
   }
 
   return (
-    <Container className="py-8">
-      <div className="grid max-w-3xl gap-6">
+    <Container className="py-5">
+      <div className="grid max-w-3xl gap-4">
       <form
         noValidate
         onSubmit={form.handleSubmit(save)}
-        className="rounded-2xl border border-border bg-card p-5 sm:p-8"
+        className="rounded-2xl border border-border bg-card p-4 sm:p-5"
       >
         <fieldset className="flex flex-col gap-4">
-          <legend className="text-xl font-semibold font-heading">
+          <legend className="text-base font-semibold font-heading">
             Default sprint length
           </legend>
-          <p className="text-muted-foreground">
-            New sprints start with this length. You can still change it for each
-            sprint
-          </p>
+          <p className="text-sm text-muted-foreground">Used for new sprints. Changeable per sprint</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {SPRINT_LENGTHS.map((days) => (
               <label
                 key={days}
-                className="flex h-12 cursor-pointer items-center justify-center rounded-full border border-input bg-card font-semibold tabular-nums transition-colors hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+                className="flex h-10 cursor-pointer items-center justify-center rounded-full border border-input bg-card font-semibold tabular-nums transition-colors hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
               >
                 <input
                   type="radio"
@@ -91,20 +88,19 @@ function Settings({
 
       <section
         aria-labelledby="data-heading"
-        className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:p-8"
+        className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:p-5"
       >
-        <h2 id="data-heading" className="text-xl">
+        <h2 id="data-heading" className="text-base">
           Your data
         </h2>
-        <p className="text-muted-foreground">
-          Sprints and tasks are stored in this browser only. You have{" "}
-          {sprintCount} {sprintCount === 1 ? "sprint" : "sprints"} saved here.
+        <p className="text-sm text-muted-foreground">
+          Saved in this browser only. {sprintCount}{" "}
+          {sprintCount === 1 ? "sprint" : "sprints"} here.
         </p>
         {confirming ? (
           <div className="flex flex-col gap-3">
             <p role="alert">
-              Erase everything and restore the example sprint? This cannot be
-              undone.
+              Erase everything and restore the example sprint?
             </p>
             <div className="flex flex-wrap gap-3">
               <Button
@@ -116,10 +112,10 @@ function Settings({
                   setAnnouncement("All data reset to the example sprint");
                 }}
               >
-                Yes, reset everything
+                Reset
               </Button>
               <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
-                Keep my data
+                Cancel
               </Button>
             </div>
           </div>

@@ -10,7 +10,7 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="Sprint length and your saved data."
+        description="Sprint length and saved data"
       />
       <SettingsForm />
     </>
