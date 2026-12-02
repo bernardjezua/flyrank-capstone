@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-const links = [
+export const navLinks = [
   { href: "/board", label: "Board" },
   { href: "/sprints", label: "Sprints" },
   { href: "/chat", label: "Coach" },
@@ -17,7 +17,7 @@ function NavList({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main">
       <ul className="flex flex-wrap items-center gap-0.5 sm:gap-1">
-        {links.map(({ href, label }) => {
+        {navLinks.map(({ href, label }) => {
           const current =
             pathname === href || !!pathname?.startsWith(`${href}/`);
           return (
