@@ -4,7 +4,7 @@ type MarkVariant = "color" | "onDark" | "tile";
 
 /**
  * The mark is an S drawn as a running-track lane: straight runs joined by
- * half-circle turns. The yellow dot is the finish line.
+ * half-circle turns. The sky-blue dot is the finish line.
  *  - color: navy S, for light backgrounds
  *  - onDark: white S, for navy bands
  *  - tile: white S on a navy rounded tile, for avatars and icons

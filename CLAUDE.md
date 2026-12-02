@@ -28,7 +28,7 @@ Capstone project for the FlyRank AI-assisted development track. The app is **Spr
 All tokens live in `app/globals.css` (`:root`, light only) and are exposed to Tailwind through `@theme inline`. Use the semantic Tailwind utilities (`bg-primary`, `text-muted-foreground`, `border-border`, ...).
 
 - **Surfaces and text:** `background`/`foreground`, `card`, `popover`, `muted`, `secondary` (each with `-foreground` where applicable)
-- **Brand:** `primary` (navy: primary actions, dark bands, focus), `highlight` (sunny yellow: the bright call to action on navy and small accents), `destructive`. `accent` is a neutral surface step for hover and selected rows, not a hue
+- **Brand:** `primary` (navy: primary actions, dark bands, focus), `highlight` (sky blue: the bright call to action on navy and small accents), `destructive`. `accent` is a neutral surface step for hover and selected rows, not a hue
 - **UI chrome:** `border`, `input`, `ring` (focus outline), each at least 3:1 against `background` and `card`. `hairline` is for decorative dividers only and is never the sole edge of a control
 - **Board columns:** `status-backlog`, `status-todo`, `status-progress`, `status-review`, `status-done`, each with `-foreground`
 - **Type:** Space Grotesk for headings (`--font-space-grotesk`, `font-heading`, weight 600) and Figtree for body text (`--font-figtree`) as a stand-in for Proxima Nova, which is licensed; `--font-sans` prefers a `proxima-nova` Adobe Fonts kit when one is loaded. Fluid `--text-xs` to `--text-4xl` scale

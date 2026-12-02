@@ -95,8 +95,8 @@
   --accent-foreground: #141a33;
   /* Deeper navy for bands that sit next to the footer, so the two never merge. */
   --deep: #1c1650;
-  /* Sunny yellow: the one bright call to action on dark bands, and accents. */
-  --highlight: #f2b84b;
+  /* Sky blue: the one bright call to action on dark bands, and small accents. */
+  --highlight: #4cc9f0;
   --highlight-foreground: #141a33;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
@@ -212,7 +212,7 @@
 
 /* ---------------------------------------------------------------- marquee
  * The "built with" logo strip. Two identical lists slide left by half their
- * width, then loop. Paused on hover or with the Pause button. It keeps moving
+ * width, then loop. Paused on hover. It keeps moving
  * under reduced motion on purpose (it is slow, horizontal and stoppable).
  */
 @keyframes marquee {
@@ -222,10 +222,17 @@
 }
 .marquee-track {
   display: flex;
+  flex-wrap: nowrap;
   width: max-content;
   animation: marquee 45s linear infinite;
 }
-.marquee:hover .marquee-track,
-.marquee[data-paused="true"] .marquee-track {
+.marquee:hover .marquee-track {
   animation-play-state: paused;
+}
+
+/* Workspace screens (board, sprints, coach) fill the viewport under the header,
+   so the footer is hidden there. Otherwise the page itself would scroll as well
+   as the working area, giving two scrollbars. */
+body:has([data-workspace]) > footer {
+  display: none;
 }
