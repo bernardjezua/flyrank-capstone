@@ -66,68 +66,79 @@ export default function Home() {
         }}
       />
 
-      {/* Hero: a bold promise, then the product itself, playable */}
+      {/* Hero: a bold promise beside a photo of the work, then the playable board */}
       <section className="relative">
-        <div className="bg-primary pt-14 pb-44 text-center text-primary-foreground [--ring:var(--highlight)] sm:pt-20 sm:pb-52">
-          <Container className="flex flex-col items-center gap-6">
-            <p
-              className={cn(
-                "inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 px-4 py-1.5 text-sm font-medium",
-                heroIn(0).className,
-              )}
-              style={heroIn(0).style}
-            >
-              <span aria-hidden className="size-2 rounded-full bg-highlight" />
-              Free to use. No sign-up
-            </p>
-            <h1
-              className={cn("max-w-3xl text-4xl leading-[1.08] text-balance sm:text-5xl lg:text-6xl", heroIn(100).className)}
-              style={heroIn(100).style}
-            >
-              Plan the sprint.{" "}
-              <span className="text-highlight">Track the week.</span>
-            </h1>
-            <p
-              className={cn("max-w-2xl text-lg text-primary-foreground/90", heroIn(200).className)}
-              style={heroIn(200).style}
-            >
-              Sprintwise is a calm sprint board for one person. Set a goal, move
-              every task from backlog to done, and ask the built-in coach when
-              you are stuck on scope.
-            </p>
-            <div
-              className={cn("flex flex-wrap justify-center gap-3", heroIn(300).className)}
-              style={heroIn(300).style}
-            >
-              <Link href="/chat" className={buttonVariants({ variant: "highlight", size: "lg" })}>
-                Try the demo
-              </Link>
-              <Link href="/sprints/new" className={buttonVariants({ variant: "outline-dark", size: "lg" })}>
-                Plan a sprint
-              </Link>
+        <div className="bg-primary pt-12 pb-44 text-primary-foreground [--ring:var(--highlight)] sm:pt-16 sm:pb-52">
+          <Container className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+            <div className="flex flex-col items-start gap-6">
+              <p
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 px-4 py-1.5 text-sm font-medium",
+                  heroIn(0).className,
+                )}
+                style={heroIn(0).style}
+              >
+                <span aria-hidden className="size-2 rounded-full bg-highlight" />
+                Free to use. No sign-up
+              </p>
+              <h1
+                className={cn("max-w-3xl text-4xl leading-[1.08] text-balance sm:text-5xl lg:text-6xl", heroIn(100).className)}
+                style={heroIn(100).style}
+              >
+                Plan the sprint.{" "}
+                <span className="text-highlight">Track the week.</span>
+              </h1>
+              <p
+                className={cn("max-w-xl text-lg text-primary-foreground/90", heroIn(200).className)}
+                style={heroIn(200).style}
+              >
+                Sprintwise is a calm sprint board for one person. Set a goal, move
+                every task from backlog to done, and ask the built-in coach when
+                you are stuck on scope.
+              </p>
+              <div
+                className={cn("flex flex-wrap gap-3", heroIn(300).className)}
+                style={heroIn(300).style}
+              >
+                <Link href="/chat" className={buttonVariants({ variant: "highlight", size: "lg" })}>
+                  Try the demo
+                </Link>
+                <Link href="/sprints/new" className={buttonVariants({ variant: "outline-dark", size: "lg" })}>
+                  Plan a sprint
+                </Link>
+              </div>
+              <ul
+                className={cn(
+                  "flex flex-wrap gap-x-6 gap-y-2 text-sm text-primary-foreground/85",
+                  heroIn(400).className,
+                )}
+                style={heroIn(400).style}
+              >
+                {["Works on your phone", "Your data stays in your browser", "Keyboard friendly"].map((t) => (
+                  <li key={t} className="flex items-center gap-2">
+                    <Check aria-hidden className="size-4 text-highlight" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul
-              className={cn(
-                "flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-primary-foreground/85",
-                heroIn(400).className,
-              )}
-              style={heroIn(400).style}
-            >
-              {["Works on your phone", "Your data stays in your browser", "Keyboard friendly"].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <Check aria-hidden className="size-4 text-highlight" />
-                  {t}
-                </li>
-              ))}
-            </ul>
+
+            <div className={heroIn(250).className} style={heroIn(250).style}>
+              <Image
+                src="/images/hero-multiscreen.webp"
+                alt="A person at a desk working across three screens: a project board and two calendars"
+                width={1800}
+                height={949}
+                priority
+                sizes="(min-width: 1024px) 560px, 100vw"
+                className="aspect-[4/3] w-full rounded-3xl object-cover object-[78%_center] shadow-2xl ring-1 ring-primary-foreground/20"
+              />
+            </div>
           </Container>
         </div>
 
         <Container className="relative z-10 -mt-36 sm:-mt-44">
-          <div
-            className={heroIn(500).className}
-            style={heroIn(500).style}
-          >
+          <div className={heroIn(500).className} style={heroIn(500).style}>
             <LiveBoardDemo />
           </div>
         </Container>
@@ -324,8 +335,50 @@ export default function Home() {
         </Container>
       </section>
 
+      {/* Gallery */}
+      <section aria-labelledby="gallery-heading" className="pb-16 sm:pb-24">
+        <Container className="flex flex-col gap-10">
+          <Reveal className="flex max-w-2xl flex-col gap-3">
+            <h2 id="gallery-heading" className="text-3xl sm:text-4xl">
+              From sticky note to shipped
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              Every sprint starts as a pile of ideas. Sprintwise is where they
+              become a plan you can finish.
+            </p>
+          </Reveal>
+          <div className="grid auto-rows-[13rem] gap-4 md:auto-rows-[14rem] md:grid-cols-4">
+            <GalleryTile
+              className="md:col-span-2 md:row-span-2"
+              src="/images/kanban-office.webp"
+              alt="Two colleagues moving sticky notes across the columns of a physical task board"
+              caption="Move it forward"
+            />
+            <GalleryTile
+              className="md:col-span-2"
+              delay={100}
+              src="/images/team-laughing.webp"
+              alt="A team laughing together around a table with laptops during a planning meeting"
+              caption="Talk it through"
+            />
+            <GalleryTile
+              delay={160}
+              src="/images/glass-hand.webp"
+              alt="A hand peeling a yellow sticky note off a glass wall in a meeting room"
+              caption="Capture it"
+            />
+            <GalleryTile
+              delay={220}
+              src="/images/glass-grid.webp"
+              alt="A hand placing a pink sticky note into a grid of colorful notes on a glass wall"
+              caption="Group it"
+            />
+          </div>
+        </Container>
+      </section>
+
       {/* Who it is for */}
-      <section aria-labelledby="who-heading" className="py-16 sm:py-24">
+      <section aria-labelledby="who-heading" className="bg-card py-16 sm:py-24">
         <Container className="flex flex-col gap-10">
           <Reveal className="flex max-w-2xl flex-col gap-3">
             <h2 id="who-heading" className="text-3xl sm:text-4xl">
@@ -336,57 +389,54 @@ export default function Home() {
             </p>
           </Reveal>
           <div className="grid gap-5 md:grid-cols-3">
-            <Reveal delay={0} className="flex">
-              <article className="flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <Photo
-                  bare
-                  src="/images/glass-hand.webp"
-                  alt="A hand peeling a yellow sticky note off a glass wall in a meeting room"
-                  width={1400}
-                  height={781}
-                />
-                <div className="flex flex-col gap-2 p-6">
-                  <h3 className="text-xl">Students and builders</h3>
-                  <p className="text-muted-foreground">
-                    Cut a big project into weekly sprints and always know what
-                    comes next.
-                  </p>
-                </div>
-              </article>
-            </Reveal>
-            <Reveal delay={100} className="flex">
-              <article className="flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <Photo
-                  bare
-                  src="/images/glass-grid.webp"
-                  alt="A hand placing a pink sticky note into a grid of colorful notes on a glass wall"
-                  width={1400}
-                  height={782}
-                />
-                <div className="flex flex-col gap-2 p-6">
-                  <h3 className="text-xl">Freelancers</h3>
-                  <p className="text-muted-foreground">
-                    Turn client asks into a short list you can finish by
-                    Friday.
-                  </p>
-                </div>
-              </article>
-            </Reveal>
-            <Reveal delay={200} className="flex">
-              <article className="flex w-full flex-col justify-between gap-6 rounded-3xl bg-highlight p-6 text-highlight-foreground transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-xl">Anyone with a week to plan</h3>
-                  <p>
-                    Side projects, studying, a launch. If it fits in five to
-                    fourteen days, it fits here.
-                  </p>
-                </div>
-                <Link href="/sprints/new" className={cn(buttonVariants({ size: "lg" }), "self-start")}>
-                  Plan a sprint
-                  <ArrowRight aria-hidden />
-                </Link>
-              </article>
-            </Reveal>
+            {[
+              {
+                src: "/images/hands-flowchart.webp",
+                alt: "Hands arranging sticky notes on a hand-drawn flowchart across a wooden table",
+                width: 1400,
+                height: 788,
+                title: "Students and builders",
+                text: "Cut a big project into weekly sprints and always know what comes next.",
+              },
+              {
+                src: "/images/stairs-talk.webp",
+                alt: "Two colleagues talking on a staircase, one holding a laptop",
+                width: 1400,
+                height: 934,
+                title: "Freelancers",
+                text: "Turn client asks into a short list you can finish by Friday.",
+              },
+              {
+                src: "/images/office-lamps.webp",
+                alt: "A small team in a bright office talking around a long table under orange lamps",
+                width: 1400,
+                height: 934,
+                title: "Anyone with a week to plan",
+                text: "Side projects, studying, a launch. If it fits in five to fourteen days, it fits here.",
+              },
+            ].map((p, i) => (
+              <Reveal key={p.title} delay={i * 100} className="flex">
+                <article className="flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-background transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <Photo
+                    bare
+                    src={p.src}
+                    alt={p.alt}
+                    width={p.width}
+                    height={p.height}
+                  />
+                  <div className="flex flex-1 flex-col gap-2 p-6">
+                    <h3 className="text-xl">{p.title}</h3>
+                    <p className="text-muted-foreground">{p.text}</p>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <div>
+            <Link href="/sprints/new" className={buttonVariants({ size: "lg" })}>
+              Plan a sprint
+              <ArrowRight aria-hidden />
+            </Link>
           </div>
         </Container>
       </section>
@@ -544,6 +594,38 @@ export default function Home() {
         </Container>
       </section>
     </>
+  );
+}
+
+/** A fixed-size photo tile with a caption chip. The photo zooms slowly on hover. */
+function GalleryTile({
+  src,
+  alt,
+  caption,
+  className,
+  delay = 0,
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <Reveal variant="scale" delay={delay} className={cn("flex", className)}>
+      <figure className="group relative w-full overflow-hidden rounded-3xl shadow-lg">
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes="(min-width: 768px) 560px, 100vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+        <figcaption className="absolute bottom-3 left-3 rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold shadow-sm">
+          {caption}
+        </figcaption>
+      </figure>
+    </Reveal>
   );
 }
 

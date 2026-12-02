@@ -34,6 +34,12 @@ describe("landing page", () => {
       "tablet-talk",
       "glass-grid",
       "table-top",
+      "hero-multiscreen",
+      "stairs-talk",
+      "hands-flowchart",
+      "office-lamps",
+      "team-laughing",
+      "kanban-office",
     ];
     for (const name of names) {
       expect(
