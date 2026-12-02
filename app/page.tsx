@@ -3,8 +3,7 @@ import {
   Check,
   HardDrive,
   MessagesSquare,
-  Target,
-  UserRound,
+  Smartphone,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,26 +11,30 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Container } from "@/components/container";
 import { Faq } from "@/components/faq";
+import { CountUp } from "@/components/landing/count-up";
+import { LiveBoardDemo } from "@/components/landing/live-board-demo";
+import { LogoMarquee } from "@/components/landing/logo-marquee";
 import { Reveal } from "@/components/reveal";
 import { SprintSheet } from "@/components/sprint-sheet";
+import { StatusDot } from "@/components/status";
 import { buttonVariants } from "@/components/ui/button";
-import { faq, reasons, stack } from "@/lib/landing";
+import { faq } from "@/lib/landing";
+import { STATUS_LABEL, STATUSES } from "@/lib/sprint-data";
 import { cn } from "@/lib/utils";
 
 const facts = [
-  { value: "5", label: "columns", text: "Backlog, to do, in progress, review and done on one board" },
-  { value: "1", label: "goal", text: "Every sprint starts with a single sentence about what it is for" },
-  { value: "5–14", label: "days", text: "Pick the sprint length that fits your week" },
+  { value: 5, label: "columns", text: "From backlog to done, all on one board" },
+  { value: 1, label: "goal per sprint", text: "A single sentence keeps the week honest" },
+  { value: 0, label: "accounts to create", text: "Open it and start planning" },
 ] as const;
 
-const boardPoints = [
-  "Move a task with one tap or from the keyboard",
-  "See the days left and the progress at a glance",
-  "Add, rename and clear tasks without leaving the board",
-  "Works on a phone as well as a desktop",
+const included = [
+  "Unlimited sprints and tasks",
+  "The five-column board",
+  "Day-by-day sprint schedule",
+  "The AI sprint coach",
+  "Saved in your browser, on any device you use",
 ] as const;
-
-const reasonIcons = [UserRound, Target, HardDrive, MessagesSquare] as const;
 
 // Search engines can show these answers directly, so they come from the same data.
 const faqSchema = {
@@ -44,11 +47,11 @@ const faqSchema = {
   })),
 };
 
-/** Staggered load-in for the hero, pure CSS so it runs before hydration. */
+/** Staggered load-in for the hero. Pure CSS, so it runs before hydration. */
 function heroIn(delayMs: number): { className: string; style: CSSProperties } {
   return {
     className:
-      "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-6 motion-safe:duration-700 [animation-fill-mode:both]",
+      "motion-fade animate-in fade-in-0 motion-safe:slide-in-from-bottom-6 duration-700 [animation-fill-mode:both]",
     style: { animationDelay: `${delayMs}ms` },
   };
 }
@@ -63,114 +66,198 @@ export default function Home() {
         }}
       />
 
-      {/* Hero */}
-      <section className="overflow-hidden bg-primary text-primary-foreground [--ring:var(--highlight)]">
-        <Container className="grid items-center gap-12 py-14 sm:py-16 lg:grid-cols-[5fr_6fr] lg:gap-14 lg:py-20">
-          <div className="flex flex-col gap-6">
-            <h1
-              className={cn("text-5xl leading-[1.05] sm:text-6xl", heroIn(0).className)}
+      {/* Hero: a bold promise, then the product itself, playable */}
+      <section className="relative">
+        <div className="bg-primary pt-14 pb-44 text-center text-primary-foreground [--ring:var(--highlight)] sm:pt-20 sm:pb-52">
+          <Container className="flex flex-col items-center gap-6">
+            <p
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 px-4 py-1.5 text-sm font-medium",
+                heroIn(0).className,
+              )}
               style={heroIn(0).style}
+            >
+              <span aria-hidden className="size-2 rounded-full bg-highlight" />
+              Free to use. No sign-up
+            </p>
+            <h1
+              className={cn("max-w-3xl text-4xl leading-[1.08] text-balance sm:text-5xl lg:text-6xl", heroIn(100).className)}
+              style={heroIn(100).style}
             >
               Plan the sprint.{" "}
               <span className="text-highlight">Track the week.</span>
             </h1>
             <p
-              className={cn("max-w-prose text-lg text-primary-foreground/90", heroIn(120).className)}
-              style={heroIn(120).style}
+              className={cn("max-w-2xl text-lg text-primary-foreground/90", heroIn(200).className)}
+              style={heroIn(200).style}
             >
-              Sprintwise keeps one sprint in view: the goal, the days left and
-              every task, from backlog to done. Ask the built-in coach when you
-              are stuck on scope.
+              Sprintwise is a calm sprint board for one person. Set a goal, move
+              every task from backlog to done, and ask the built-in coach when
+              you are stuck on scope.
             </p>
             <div
-              className={cn("flex flex-wrap gap-3", heroIn(240).className)}
-              style={heroIn(240).style}
+              className={cn("flex flex-wrap justify-center gap-3", heroIn(300).className)}
+              style={heroIn(300).style}
             >
               <Link href="/chat" className={buttonVariants({ variant: "highlight", size: "lg" })}>
                 Try the demo
               </Link>
-              <Link href="/board" className={buttonVariants({ variant: "outline-dark", size: "lg" })}>
-                Open the board
+              <Link href="/sprints/new" className={buttonVariants({ variant: "outline-dark", size: "lg" })}>
+                Plan a sprint
               </Link>
             </div>
-            <p
-              className={cn("text-sm text-primary-foreground/80", heroIn(340).className)}
-              style={heroIn(340).style}
+            <ul
+              className={cn(
+                "flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-primary-foreground/85",
+                heroIn(400).className,
+              )}
+              style={heroIn(400).style}
             >
-              No sign-up. Your sprints stay in your browser
-            </p>
-          </div>
+              {["Works on your phone", "Your data stays in your browser", "Keyboard friendly"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check aria-hidden className="size-4 text-highlight" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </div>
 
-          <div className="relative">
-            <div
-              className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-1000 [animation-fill-mode:both]"
-              style={{ animationDelay: "200ms" }}
-            >
-              <Image
-                src="/images/hero-phone-board.webp"
-                alt="A person checking a month calendar on their phone with a project board open on a laptop behind it"
-                width={1600}
-                height={844}
-                priority
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl"
-              />
-            </div>
-            <div
-              className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-left-8 motion-safe:duration-700 [animation-fill-mode:both] lg:absolute lg:-bottom-10 lg:-left-10 lg:w-80"
-              style={{ animationDelay: "600ms" }}
-            >
-              <SprintSheet rows={3} className="mt-4 lg:mt-0" />
-            </div>
+        <Container className="relative z-10 -mt-36 sm:-mt-44">
+          <div
+            className={heroIn(500).className}
+            style={heroIn(500).style}
+          >
+            <LiveBoardDemo />
           </div>
         </Container>
       </section>
 
+      {/* Our stack: logos on a slow strip */}
+      <section aria-labelledby="stack-heading" className="pt-16 pb-4 sm:pt-24">
+        <Container className="flex flex-col items-center gap-8 text-center">
+          <Reveal>
+            <h2 id="stack-heading" className="text-2xl sm:text-3xl">
+              Our stack
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              Built with current, well-supported tools, so it stays fast and
+              easy to change
+            </p>
+          </Reveal>
+        </Container>
+        <Reveal className="mt-8">
+          <LogoMarquee />
+        </Reveal>
+      </section>
+
       {/* Facts */}
-      <section aria-label="At a glance" className="border-b border-hairline bg-card">
-        <Container className="grid gap-8 py-10 sm:grid-cols-3 lg:pt-16">
+      <section aria-label="At a glance" className="py-16 sm:py-20">
+        <Container className="grid gap-8 text-center sm:grid-cols-3">
           {facts.map(({ value, label, text }, i) => (
-            <Reveal key={label} delay={i * 100} className="flex flex-col gap-1">
+            <Reveal key={label} delay={i * 100} className="flex flex-col items-center gap-1">
               <p className="font-heading text-5xl font-semibold text-primary tabular-nums">
-                {value}
-                <span className="ml-2 text-2xl text-foreground">{label}</span>
+                <CountUp to={value} />
               </p>
-              <p className="text-muted-foreground">{text}</p>
+              <p className="text-lg font-semibold">{label}</p>
+              <p className="max-w-xs text-muted-foreground">{text}</p>
             </Reveal>
           ))}
         </Container>
       </section>
 
-      {/* Why Sprintwise */}
-      <section aria-labelledby="why-heading" className="py-16 sm:py-24">
+      {/* Why Sprintwise: bento */}
+      <section aria-labelledby="why-heading" className="pb-16 sm:pb-24">
         <Container className="flex flex-col gap-10">
           <Reveal className="flex max-w-2xl flex-col gap-3">
-            <h2 id="why-heading" className="text-4xl sm:text-5xl">
+            <h2 id="why-heading" className="text-3xl sm:text-4xl">
               Why Sprintwise?
             </h2>
             <p className="text-lg text-muted-foreground">
               Most trackers are built for teams and grow into projects. This one
-              stays small on purpose.
+              stays small on purpose, so planning takes minutes, not meetings.
             </p>
           </Reveal>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {reasons.map(({ title, text }, i) => {
-              const Icon = reasonIcons[i];
-              return (
-                <li key={title} className="flex">
-                  <Reveal delay={i * 90} variant="scale" className="flex w-full">
-                    <div className="flex w-full flex-col gap-4 rounded-2xl border border-border bg-card p-6 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg">
-                      <span className="flex size-12 items-center justify-center rounded-full bg-highlight text-highlight-foreground">
-                        <Icon aria-hidden className="size-6" />
-                      </span>
-                      <h3 className="text-xl">{title}</h3>
-                      <p className="text-muted-foreground">{text}</p>
-                    </div>
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ul>
+
+          <div className="grid gap-5 lg:grid-cols-6">
+            <Reveal variant="scale" className="flex lg:col-span-4">
+              <div className="grid w-full items-center gap-6 rounded-3xl border border-border bg-card p-6 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-8 md:grid-cols-2">
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-2xl">See the whole week at a glance</h3>
+                  <p className="text-muted-foreground">
+                    One tick per day, today highlighted, and a progress bar that
+                    fills as work reaches done. No report to open.
+                  </p>
+                </div>
+                <SprintSheet rows={3} className="shadow-lg" />
+              </div>
+            </Reveal>
+
+            <Reveal variant="scale" delay={90} className="flex lg:col-span-2">
+              <div className="flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <Image
+                  src="/images/hero-phone-board.webp"
+                  alt="A person checking a month calendar on their phone with a project board open on a laptop behind it"
+                  width={1600}
+                  height={844}
+                  sizes="(min-width: 1024px) 380px, 100vw"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <div className="flex flex-col gap-2 p-6">
+                  <h3 className="flex items-center gap-2 text-xl">
+                    <Smartphone aria-hidden className="size-5 text-primary" />
+                    Works on your phone
+                  </h3>
+                  <p className="text-muted-foreground">
+                    Built from 360 pixels up, with big tap targets.
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal variant="scale" delay={60} className="flex lg:col-span-2">
+              <div className="flex w-full flex-col gap-4 rounded-3xl bg-primary p-6 text-primary-foreground transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <MessagesSquare aria-hidden className="size-7 text-highlight" />
+                <h3 className="text-xl">A coach when you want one</h3>
+                <p className="rounded-2xl bg-primary-foreground/10 p-4 text-primary-foreground/95">
+                  &ldquo;Keep roughly 60% of your hours for the goal and park the
+                  rest in the backlog.&rdquo;
+                </p>
+                <p className="text-sm text-primary-foreground/80">Example reply</p>
+              </div>
+            </Reveal>
+
+            <Reveal variant="scale" delay={120} className="flex lg:col-span-2">
+              <div className="flex w-full flex-col gap-4 rounded-3xl border border-border bg-card p-6 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <HardDrive aria-hidden className="size-7 text-primary" />
+                <h3 className="text-xl">Your data stays with you</h3>
+                <p className="text-muted-foreground">
+                  There is no account to create. Sprints and tasks are saved in
+                  your browser, and one button wipes them.
+                </p>
+              </div>
+            </Reveal>
+
+            <Reveal variant="scale" delay={180} className="flex lg:col-span-2">
+              <div className="flex w-full flex-col gap-4 rounded-3xl border border-border bg-card p-6 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <h3 className="text-xl">Five columns, no setup</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {STATUSES.map((s) => (
+                    <li
+                      key={s}
+                      className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-sm font-medium"
+                    >
+                      <StatusDot status={s} />
+                      {STATUS_LABEL[s]}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-muted-foreground">
+                  No swimlanes, no filters, nothing to configure first.
+                </p>
+              </div>
+            </Reveal>
+          </div>
         </Container>
       </section>
 
@@ -178,7 +265,7 @@ export default function Home() {
       <section aria-labelledby="how-heading" className="bg-card py-16 sm:py-24">
         <Container className="flex flex-col gap-16 sm:gap-24">
           <Reveal className="flex max-w-2xl flex-col gap-3">
-            <h2 id="how-heading" className="text-4xl sm:text-5xl">
+            <h2 id="how-heading" className="text-3xl sm:text-4xl">
               One sprint, three moves
             </h2>
             <p className="text-lg text-muted-foreground">
@@ -210,16 +297,14 @@ export default function Home() {
             href="/board"
             cta="Open the board"
             media={
-              <div className="rounded-3xl bg-secondary p-5 sm:p-8">
-                <Image
-                  src="/images/board-team.webp"
-                  alt="Illustration of three people arranging sticky notes across the columns of a project board"
-                  width={1116}
-                  height={621}
-                  sizes="(min-width: 1024px) 480px, 100vw"
-                  className="h-auto w-full"
-                />
-              </div>
+              <Image
+                src="/images/board-team.webp"
+                alt="Illustration of three people arranging sticky notes across the columns of a project board"
+                width={1116}
+                height={621}
+                sizes="(min-width: 1024px) 640px, 100vw"
+                className="h-auto w-full max-w-none lg:-ml-12 lg:w-[calc(100%+3rem)]"
+              />
             }
           />
           <Step
@@ -240,183 +325,169 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* The board */}
-      <section aria-labelledby="board-heading" className="bg-highlight/25 py-16 sm:py-24">
-        <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <Reveal variant="left">
-            <Image
-              src="/images/board-hands.webp"
-              alt="Illustration of four hands placing and pointing at sticky notes on a project board"
-              width={1216}
-              height={784}
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="h-auto w-full"
-            />
-          </Reveal>
-          <Reveal variant="right" className="flex flex-col gap-6">
-            <h2 id="board-heading" className="text-4xl sm:text-5xl">
-              A board that fits the week
+      {/* Who it is for */}
+      <section aria-labelledby="who-heading" className="py-16 sm:py-24">
+        <Container className="flex flex-col gap-10">
+          <Reveal className="flex max-w-2xl flex-col gap-3">
+            <h2 id="who-heading" className="text-3xl sm:text-4xl">
+              Made for people who plan their own week
             </h2>
             <p className="text-lg text-muted-foreground">
-              Five columns, one sprint at a time. No swimlanes, no filters, no
-              setup before you can start moving work.
+              If you decide what to work on and when, Sprintwise fits.
             </p>
-            <ul className="flex flex-col gap-3">
-              {boardPoints.map((point) => (
-                <li key={point} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                    <Check aria-hidden className="size-4" />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
-            <div>
-              <Link href="/board" className={buttonVariants({ size: "lg" })}>
-                Open the board
-              </Link>
-            </div>
           </Reveal>
+          <div className="grid gap-5 md:grid-cols-3">
+            <Reveal delay={0} className="flex">
+              <article className="flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <Photo
+                  bare
+                  src="/images/glass-hand.webp"
+                  alt="A hand peeling a yellow sticky note off a glass wall in a meeting room"
+                  width={1400}
+                  height={781}
+                />
+                <div className="flex flex-col gap-2 p-6">
+                  <h3 className="text-xl">Students and builders</h3>
+                  <p className="text-muted-foreground">
+                    Cut a big project into weekly sprints and always know what
+                    comes next.
+                  </p>
+                </div>
+              </article>
+            </Reveal>
+            <Reveal delay={100} className="flex">
+              <article className="flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <Photo
+                  bare
+                  src="/images/glass-grid.webp"
+                  alt="A hand placing a pink sticky note into a grid of colorful notes on a glass wall"
+                  width={1400}
+                  height={782}
+                />
+                <div className="flex flex-col gap-2 p-6">
+                  <h3 className="text-xl">Freelancers</h3>
+                  <p className="text-muted-foreground">
+                    Turn client asks into a short list you can finish by
+                    Friday.
+                  </p>
+                </div>
+              </article>
+            </Reveal>
+            <Reveal delay={200} className="flex">
+              <article className="flex w-full flex-col justify-between gap-6 rounded-3xl bg-highlight p-6 text-highlight-foreground transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xl">Anyone with a week to plan</h3>
+                  <p>
+                    Side projects, studying, a launch. If it fits in five to
+                    fourteen days, it fits here.
+                  </p>
+                </div>
+                <Link href="/sprints/new" className={cn(buttonVariants({ size: "lg" }), "self-start")}>
+                  Plan a sprint
+                  <ArrowRight aria-hidden />
+                </Link>
+              </article>
+            </Reveal>
+          </div>
         </Container>
       </section>
 
       {/* Coach */}
       <section
         aria-labelledby="coach-heading"
-        className="overflow-hidden bg-primary py-16 text-primary-foreground [--ring:var(--highlight)] sm:py-24"
+        className="overflow-hidden bg-secondary py-16 sm:py-24"
       >
         <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal variant="left" className="flex flex-col gap-6">
-            <h2 id="coach-heading" className="text-4xl sm:text-5xl">
+            <h2 id="coach-heading" className="text-3xl sm:text-4xl">
               Stuck on scope? Ask the coach
             </h2>
-            <p className="text-lg text-primary-foreground/90">
+            <p className="text-lg text-muted-foreground">
               Describe the work and get a plan you can edit: what fits in five
               days, how to split a vague task, what to ask in the retro.
             </p>
             <figure
               aria-label="Example conversation"
-              className="flex flex-col gap-3 rounded-2xl bg-primary-foreground/10 p-4 sm:p-5"
+              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
             >
-              <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-highlight px-4 py-2 text-highlight-foreground">
+              <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2 text-primary-foreground">
                 Help me scope a one-week sprint
               </p>
-              <p className="max-w-[92%] rounded-2xl rounded-bl-md bg-card px-4 py-3 text-card-foreground">
+              <p className="max-w-[92%] rounded-2xl rounded-bl-md bg-muted px-4 py-3">
                 Start with one goal for the week, then list everything you want
                 done. Keep roughly 60% of your hours for it and park the rest in
                 the backlog.
               </p>
-              <figcaption className="text-sm text-primary-foreground/80">
+              <figcaption className="text-sm text-muted-foreground">
                 Example reply
               </figcaption>
             </figure>
             <div>
-              <Link href="/chat" className={buttonVariants({ variant: "highlight", size: "lg" })}>
+              <Link href="/chat" className={buttonVariants({ size: "lg" })}>
                 Try the demo
                 <ArrowRight aria-hidden />
               </Link>
             </div>
           </Reveal>
           <Reveal variant="right">
-            <div className="rounded-3xl bg-card p-5 sm:p-8">
-              <Image
-                src="/images/team-idea.webp"
-                alt="Illustration of three colleagues around a table with a light bulb above them"
-                width={854}
-                height={696}
-                sizes="(min-width: 1024px) 480px, 100vw"
-                className="h-auto w-full"
-              />
+            <Image
+              src="/images/team-idea.webp"
+              alt="Illustration of three colleagues around a table with a light bulb above them"
+              width={854}
+              height={696}
+              sizes="(min-width: 1024px) 640px, 100vw"
+              className="h-auto w-full max-w-none lg:ml-4 lg:w-[calc(100%+3rem)]"
+            />
+          </Reveal>
+        </Container>
+      </section>
+
+      {/* Pricing */}
+      <section aria-labelledby="pricing-heading" className="py-16 sm:py-24">
+        <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <Reveal variant="left" className="flex flex-col gap-4">
+            <h2 id="pricing-heading" className="text-3xl sm:text-4xl">
+              Simple pricing: it is free
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              No trial clock, no card, no seats. Open Sprintwise and plan your
+              first sprint now.
+            </p>
+          </Reveal>
+          <Reveal variant="right">
+            <div className="rounded-3xl border-2 border-primary bg-card p-6 shadow-xl sm:p-8">
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="text-2xl">Sprintwise</h3>
+                <p className="font-heading text-4xl font-semibold">
+                  $0<span className="ml-1 text-base font-medium text-muted-foreground">to use</span>
+                </p>
+              </div>
+              <ul className="mt-6 flex flex-col gap-3">
+                {included.map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                      <Check aria-hidden className="size-4" />
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/sprints/new"
+                className={cn(buttonVariants({ variant: "highlight", size: "lg" }), "mt-8 w-full")}
+              >
+                Start free
+              </Link>
             </div>
           </Reveal>
         </Container>
       </section>
 
-      {/* Stack */}
-      <section aria-labelledby="stack-heading" className="py-16 sm:py-24">
-        <Container className="flex flex-col gap-10">
-          <Reveal className="flex max-w-2xl flex-col gap-3">
-            <h2 id="stack-heading" className="text-4xl sm:text-5xl">
-              Our stack
-            </h2>
-            <p className="text-lg text-muted-foreground">
-              Sprintwise is built with current, well-supported tools, so it
-              stays fast and easy to change.
-            </p>
-          </Reveal>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {stack.map(({ mark, name, role }, i) => (
-              <li key={name} className="flex">
-                <Reveal delay={(i % 5) * 70} variant="scale" className="flex w-full">
-                  <div className="flex w-full flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg">
-                    <span
-                      aria-hidden
-                      className="flex size-11 items-center justify-center rounded-xl bg-primary font-heading text-lg font-semibold text-primary-foreground"
-                    >
-                      {mark}
-                    </span>
-                    <div>
-                      <p className="font-heading text-lg font-semibold">{name}</p>
-                      <p className="text-sm text-muted-foreground">{role}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      {/* Gallery */}
-      <section aria-labelledby="gallery-heading" className="bg-card py-16 sm:py-24">
-        <Container className="flex flex-col gap-10">
-          <Reveal>
-            <h2 id="gallery-heading" className="max-w-2xl text-4xl sm:text-5xl">
-              From sticky note to shipped
-            </h2>
-          </Reveal>
-          <div className="grid gap-6 md:grid-cols-2">
-            <Reveal variant="left">
-              <figure className="flex flex-col gap-3">
-                <Photo
-                  src="/images/glass-hand.webp"
-                  alt="A hand peeling a yellow sticky note off a glass wall in a meeting room"
-                  width={1400}
-                  height={781}
-                />
-                <figcaption>
-                  <span className="font-heading text-xl font-semibold">Capture it.</span>{" "}
-                  <span className="text-muted-foreground">
-                    Every idea starts as a note. Write it down before it escapes.
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
-            <Reveal variant="right" delay={120}>
-              <figure className="flex flex-col gap-3">
-                <Photo
-                  src="/images/glass-grid.webp"
-                  alt="A hand placing a pink sticky note into a grid of colorful notes on a glass wall"
-                  width={1400}
-                  height={782}
-                />
-                <figcaption>
-                  <span className="font-heading text-xl font-semibold">Group it.</span>{" "}
-                  <span className="text-muted-foreground">
-                    Sort the notes into columns and the sprint starts to take shape.
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          </div>
-        </Container>
-      </section>
-
       {/* FAQ */}
-      <section aria-labelledby="faq-heading" className="py-16 sm:py-24">
+      <section aria-labelledby="faq-heading" className="bg-card py-16 sm:py-24">
         <Container className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
           <Reveal className="flex flex-col gap-3 lg:sticky lg:top-8 lg:self-start">
-            <h2 id="faq-heading" className="text-4xl sm:text-5xl">
+            <h2 id="faq-heading" className="text-3xl sm:text-4xl">
               Questions, answered
             </h2>
             <p className="text-lg text-muted-foreground">
@@ -429,6 +500,14 @@ export default function Home() {
                 <ArrowRight aria-hidden />
               </Link>
             </div>
+            <Image
+              src="/images/board-hands.webp"
+              alt="Illustration of four hands placing and pointing at sticky notes on a project board"
+              width={1216}
+              height={784}
+              sizes="(min-width: 1024px) 380px, 100vw"
+              className="mt-6 h-auto w-full max-w-sm"
+            />
           </Reveal>
           <Reveal delay={100}>
             <Faq />
@@ -436,22 +515,21 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Closing call to action */}
+      {/* Closing call to action: solid dark purple */}
       <section
         aria-labelledby="cta-heading"
-        className="relative isolate overflow-hidden text-primary-foreground [--ring:var(--highlight)]"
+        className="relative isolate overflow-hidden bg-deep text-primary-foreground [--ring:var(--highlight)]"
       >
         <Image
           src="/images/table-top.webp"
           alt=""
           fill
           sizes="100vw"
-          className="-z-20 object-cover"
+          className="-z-10 object-cover opacity-15"
         />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-primary/90" />
         <Container className="py-20 sm:py-28">
           <Reveal className="flex flex-col items-start gap-6 sm:items-center sm:text-center">
-            <h2 id="cta-heading" className="max-w-2xl text-4xl sm:text-5xl">
+            <h2 id="cta-heading" className="max-w-2xl text-3xl sm:text-4xl">
               Start your first sprint today
             </h2>
             <p className="max-w-xl text-lg text-primary-foreground/90">
@@ -479,14 +557,17 @@ function Photo({
   alt,
   width,
   height,
+  bare = false,
 }: {
   src: string;
   alt: string;
   width: number;
   height: number;
+  /** Skip the rounded frame and shadow, for use inside a card. */
+  bare?: boolean;
 }) {
   return (
-    <div className="group overflow-hidden rounded-3xl shadow-lg">
+    <div className={cn("group overflow-hidden", !bare && "rounded-3xl shadow-lg")}>
       <Image
         src={src}
         alt={alt}
@@ -528,7 +609,7 @@ function Step({
         >
           {n}
         </span>
-        <h3 className="text-3xl sm:text-4xl">{title}</h3>
+        <h3 className="text-2xl sm:text-3xl">{title}</h3>
         <p className="max-w-prose text-lg text-muted-foreground">{text}</p>
         <div>
           <Link href={href} className={buttonVariants({ variant: "outline", size: "lg" })}>

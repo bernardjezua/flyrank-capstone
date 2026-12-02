@@ -64,11 +64,6 @@ export function SiteFooter() {
           </nav>
         ))}
       </Container>
-      <div className="border-t border-primary-foreground/20">
-        <Container className="py-5 text-sm text-primary-foreground/80">
-          Your sprints and tasks stay in this browser
-        </Container>
-      </div>
     </footer>
   );
 }

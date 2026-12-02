@@ -1,16 +1,29 @@
+import {
+  siGooglegemini,
+  siNextdotjs,
+  siReact,
+  siReacthookform,
+  siShadcnui,
+  siTailwindcss,
+  siTypescript,
+  siVercel,
+  siVitest,
+  siZod,
+} from "simple-icons";
+
 /** Copy for the landing page sections that are data-driven. Plain data, server-safe. */
 
 export const stack = [
-  { mark: "Nx", name: "Next.js 16", role: "App Router framework" },
-  { mark: "Re", name: "React 19", role: "UI library" },
-  { mark: "TS", name: "TypeScript", role: "Strict mode throughout" },
-  { mark: "Tw", name: "Tailwind CSS 4", role: "Design tokens and styling" },
-  { mark: "Ui", name: "shadcn/ui + Base UI", role: "Accessible primitives" },
-  { mark: "Zd", name: "React Hook Form + Zod", role: "Validated forms" },
-  { mark: "AI", name: "Vercel AI SDK", role: "Streaming chat" },
-  { mark: "Gm", name: "Google Gemini", role: "Powers the sprint coach" },
-  { mark: "Vt", name: "Vitest + Testing Library", role: "Tests" },
-  { mark: "Vc", name: "Vercel", role: "Hosting and previews" },
+  { icon: siNextdotjs, name: "Next.js 16", role: "App Router framework" },
+  { icon: siReact, name: "React 19", role: "UI library" },
+  { icon: siTypescript, name: "TypeScript", role: "Strict mode throughout" },
+  { icon: siTailwindcss, name: "Tailwind CSS 4", role: "Design tokens and styling" },
+  { icon: siShadcnui, name: "shadcn/ui", role: "Accessible components on Base UI" },
+  { icon: siReacthookform, name: "React Hook Form", role: "Forms with inline errors" },
+  { icon: siZod, name: "Zod", role: "Validation at every boundary" },
+  { icon: siGooglegemini, name: "Google Gemini", role: "Powers the sprint coach" },
+  { icon: siVitest, name: "Vitest", role: "Tests with Testing Library" },
+  { icon: siVercel, name: "Vercel", role: "Hosting, previews and the AI SDK" },
 ] as const;
 
 export const reasons = [
