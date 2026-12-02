@@ -1,5 +1,6 @@
 import { google } from "@ai-sdk/google";
 import {
+  APICallError,
   convertToModelMessages,
   createUIMessageStreamResponse,
   isStepCount,
@@ -17,6 +18,7 @@ import {
   CHAT_SYSTEM_PROMPT,
 } from "@/lib/chat-config";
 import { createChatTools, userFacingToolError } from "@/lib/chat-tools";
+import { parseSabotage, sabotageAllowed, sabotageResponse } from "@/lib/chat-sabotage";
 import { sanitizeCoachContext } from "@/lib/coach-context";
 import { getServerEnv } from "@/lib/env";
 import { snapshotSchema } from "@/lib/sprint-health";
@@ -29,16 +31,23 @@ function jsonError(message: string, status: number) {
 }
 
 export async function POST(req: Request) {
-  // The key is read on the server only. It never reaches the client bundle.
-  if (!getServerEnv().GOOGLE_GENERATIVE_AI_API_KEY) {
-    return jsonError("The chat is not configured on this deployment.", 503);
-  }
-
   let body: unknown;
   try {
     body = await req.json();
   } catch {
     return jsonError("Request body must be JSON.", 400);
+  }
+
+  // Test-only failures (preview and local, never production): see lib/chat-sabotage.ts.
+  const sabotage =
+    sabotageAllowed() && typeof body === "object" && body !== null && "sabotage" in body
+      ? parseSabotage(body.sabotage)
+      : null;
+  if (sabotage) return sabotageResponse(sabotage);
+
+  // The key is read on the server only. It never reaches the client bundle.
+  if (!getServerEnv().GOOGLE_GENERATIVE_AI_API_KEY) {
+    return jsonError("The chat is not configured on this deployment.", 503);
   }
 
   // Validate everything that crosses the boundary: shape first, then limits.
@@ -103,6 +112,12 @@ export async function POST(req: Request) {
         const friendly = userFacingToolError(error);
         if (friendly) return friendly;
         console.error("[api/chat] stream error:", error);
+        if (APICallError.isInstance(error)) {
+          if (error.statusCode === 429) return "Too many requests. Wait a few seconds and retry.";
+          if (error.statusCode === 503 || error.statusCode === 529) {
+            return "The model is overloaded right now. Try again in a moment.";
+          }
+        }
         return "Something went wrong. Please try again.";
       },
     }),
