@@ -139,6 +139,34 @@ function Result({ health }: { health: SprintHealth }) {
   );
 }
 
+/** The designed failure: calm, says what happened, offers the way out. */
+export function ToolErrorCard({
+  title,
+  detail,
+  onRetry,
+}: {
+  title: string;
+  detail: string;
+  onRetry?: () => void;
+}) {
+  return (
+    <div className={cn(shell, "border-destructive")} role="alert">
+      <div key="error" className={cn("flex items-start gap-3 p-4", fade)}>
+        <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-destructive" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-destructive">{title}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{detail}</p>
+          {onRetry && (
+            <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+              Try again
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SprintHealthCard({
   part,
   onRetry,
@@ -187,22 +215,7 @@ export function SprintHealthCard({
       );
 
     case "output-error":
-      return (
-        <div className={cn(shell, "border-destructive")} role="alert">
-          <div key="error" className={cn("flex items-start gap-3 p-4", fade)}>
-            <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-destructive" />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-destructive">Couldn&apos;t check the sprint</p>
-              <p className="mt-0.5 text-sm text-muted-foreground">{part.errorText}</p>
-              {onRetry && (
-                <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
-                  Try again
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      );
+      return <ToolErrorCard title="Couldn't check the sprint" detail={part.errorText} onRetry={onRetry} />;
 
     default:
       // Approval states are unused: this tool runs without asking.
