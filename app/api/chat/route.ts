@@ -75,6 +75,10 @@ export async function POST(req: Request) {
       : undefined,
   );
 
+  if (!snapshot.success && typeof body === "object" && body !== null && "snapshot" in body) {
+    console.warn("[api/chat] snapshot rejected:", snapshot.error.issues.slice(0, 3));
+  }
+
   if (messages.length > CHAT_MAX_MESSAGES) {
     return jsonError("This conversation is too long. Start a new chat.", 413);
   }

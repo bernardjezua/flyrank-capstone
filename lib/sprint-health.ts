@@ -11,7 +11,9 @@ import { STATUSES, type Status } from "@/lib/sprint-data";
 
 /* ------------------------------------------------- what the browser sends */
 
-const text = (max: number) => z.string().max(max);
+// Long values are clipped, not rejected: one overlong title in old saved data
+// must not make the whole snapshot (and with it the tool) unusable.
+const text = (max: number) => z.string().transform((v) => v.slice(0, max));
 
 /** A size-capped copy of the user's sprints and tasks, sent with each message. */
 export const snapshotSchema = z.object({
@@ -95,12 +97,18 @@ export function computeSprintHealth(snapshot: SprintSnapshot, sprintName?: strin
     throw new SprintHealthError("There are no sprints yet. Create one on the Sprints screen first.");
   }
 
-  const wanted = sprintName?.trim().toLowerCase();
+  // The model often fills the optional field with "current sprint" or "my sprint".
+  // Those words mean "the one on the board", not a name to look up.
+  const wanted = sprintName
+    ?.toLowerCase()
+    .replace(/\b(the|my|our|this|current|active|open|latest|sprint|board)\b/g, "")
+    .trim();
   const sprint = wanted
     ? snapshot.sprints.find((s) => s.name.toLowerCase().includes(wanted))
     : (snapshot.sprints.find((s) => s.id === snapshot.activeSprintId) ?? snapshot.sprints[0]);
   if (!sprint) {
-    throw new SprintHealthError(`No sprint matches "${sprintName}". Check the name and try again.`);
+    const names = snapshot.sprints.map((s) => `"${s.name}"`).join(", ");
+    throw new SprintHealthError(`No sprint matches "${sprintName}". Your sprints: ${names}.`);
   }
 
   const mine = snapshot.tasks.filter((t) => t.sprintId === sprint.id);

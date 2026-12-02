@@ -422,13 +422,14 @@ export function Chat({
       <div className="px-4 pb-3 sm:px-6">
         <form
           onSubmit={handleSubmit}
-          className="mx-auto flex w-full max-w-5xl items-end gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-md transition-colors hover:border-foreground/50 focus-within:border-ring focus-within:outline focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ring"
+          className="mx-auto flex w-full max-w-5xl items-end gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-md transition-colors hover:border-foreground/50"
         >
           <label htmlFor="chat-input" className="sr-only">
             Message to Sprintwise Assistant
           </label>
           <textarea
             id="chat-input"
+            data-slot="composer-input"
             ref={textareaRef}
             rows={1}
             value={input}
