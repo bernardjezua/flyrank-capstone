@@ -230,15 +230,22 @@
   animation-play-state: paused;
 }
 
-/* Workspace screens (board, sprints, coach) fill the viewport under the header,
-   so the footer is hidden there. Otherwise the page itself would scroll as well
+/* Workspace screens (board, sprints, chat) fill the viewport under the header,
+   so the footer is hidden there. Next keeps the page you just left in the
+   DOM with inline display:none, so a hidden workspace must not count. Otherwise the page itself would scroll as well
    as the working area, giving two scrollbars. */
-body:has([data-workspace]) > footer {
+body:has([data-workspace]:not([style*="display: none"])) > footer {
   display: none;
 }
 
-/* On workspace screens the header spans the full width, so the logo sits over
-   the sidebar and the demo button over the right edge of the working area. */
-body:has([data-workspace]) > header > div {
-  max-width: none;
+/* A single focus line on form controls: the outline sits on top of the border
+   (negative offset) and the border takes the ring color, so there is one line,
+   not a border plus a separate ring. */
+input:focus-visible,
+textarea:focus-visible,
+[data-slot="select-trigger"]:focus-visible,
+button[aria-haspopup="listbox"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+  border-color: var(--ring);
 }

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export const navLinks = [
   { href: "/board", label: "Board" },
   { href: "/sprints", label: "Sprints" },
-  { href: "/chat", label: "Coach" },
+  { href: "/chat", label: "Chat" },
   { href: "/settings", label: "Settings" },
   { href: "/health", label: "Health" },
 ] as const;

@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Container } from "@/components/container";
 import { MobileNav, MobileNavFallback } from "@/components/mobile-nav";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { buttonVariants } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 
+/**
+ * One header for every page: the same height, the same edge padding, the same
+ * links. It is full width so it lines up with the sidebars on the app screens.
+ */
 export function SiteHeader() {
   return (
     <header className="relative z-30 border-b border-hairline bg-card">
-      <Container className="flex h-16 items-center justify-between gap-4">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" aria-label="Sprintwise home" className="rounded-xl">
           <Wordmark />
         </Link>
@@ -33,7 +36,7 @@ export function SiteHeader() {
             <MobileNav />
           </Suspense>
         </div>
-      </Container>
+      </div>
     </header>
   );
 }

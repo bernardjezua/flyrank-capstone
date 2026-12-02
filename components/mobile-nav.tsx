@@ -3,40 +3,41 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 
 import { navLinks } from "@/components/site-nav";
 import { buttonVariants } from "@/components/ui/button";
-import { Wordmark } from "@/components/wordmark";
 import { cn } from "@/lib/utils";
 
 const MENU_ID = "mobile-menu";
 
 /**
- * The small-screen menu: a button that opens a sidebar from the right.
- * It is a native modal <dialog>, so the browser traps focus inside it, marks
- * the rest of the page inert, closes it on Escape and returns focus to the
- * button afterwards.
+ * The small-screen menu: a button in the header that drops a compact panel
+ * straight under it. The panel only takes the height it needs, centered links
+ * and one button, and the page behind it is dimmed, not hidden.
+ *
+ * It remembers which page it was opened on, so navigating anywhere closes it.
  */
 export function MobileNav() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn !== null && openOn === pathname;
 
-  // Keep the dialog element in step with state. Only DOM calls happen here.
+  function close() {
+    setOpenOn(null);
+  }
+
+  // Escape closes the menu wherever focus happens to be.
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
-    } else if (!open && dialog.open) {
-      if (typeof dialog.close === "function") dialog.close();
-      else dialog.removeAttribute("open");
-    }
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenOn(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // The page behind a modal should not scroll.
+  // The page behind the panel should not scroll.
   useEffect(() => {
     if (!open) return;
     const previous = document.documentElement.style.overflow;
@@ -46,89 +47,68 @@ export function MobileNav() {
     };
   }, [open]);
 
-  // Escape closes the menu wherever focus happens to be.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  function onBackdropClick(event: MouseEvent<HTMLDialogElement>) {
-    // The panel fills the dialog, so a click on the dialog itself is the backdrop.
-    if (event.target === event.currentTarget) setOpen(false);
-  }
-
   return (
     <>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={MENU_ID}
-        aria-label="Open menu"
-        onClick={() => setOpen(true)}
-        className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-card transition-colors hover:bg-accent"
+        aria-label={open ? "Close menu" : "Open menu"}
+        onClick={() => setOpenOn(open ? null : pathname)}
+        className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card transition-colors hover:bg-accent"
       >
-        <Menu aria-hidden className="size-5" />
+        {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
       </button>
 
-      <dialog
-        ref={dialogRef}
-        id={MENU_ID}
-        aria-label="Main menu"
-        onClose={() => setOpen(false)}
-        onClick={onBackdropClick}
-        className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(20rem,86vw)] max-w-none bg-card p-0 text-foreground shadow-2xl backdrop:bg-deep/60 backdrop:backdrop-blur-sm open:flex open:flex-col motion-safe:open:animate-in motion-safe:open:slide-in-from-right motion-safe:open:duration-300"
-      >
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-hairline px-4">
-          <Wordmark />
+      {open && (
+        <>
+          {/* Dims the page under the header; tapping it closes the menu. */}
           <button
             type="button"
             aria-label="Close menu"
-            onClick={() => setOpen(false)}
-            className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-card transition-colors hover:bg-accent"
+            tabIndex={-1}
+            onClick={close}
+            className="fixed inset-x-0 top-16 bottom-0 z-30 bg-deep/40 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
+          />
+          <nav
+            id={MENU_ID}
+            aria-label="Main"
+            className="absolute inset-x-0 top-full z-40 border-b border-hairline bg-card shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-200"
           >
-            <X aria-hidden className="size-5" />
-          </button>
-        </div>
-
-        <nav aria-label="Main" className="flex flex-1 flex-col justify-center overflow-y-auto px-6 py-8">
-          <ul className="flex flex-col gap-2 text-center">
-            {navLinks.map(({ href, label }) => {
-              const current = pathname === href || pathname.startsWith(`${href}/`);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={current ? "page" : undefined}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "flex h-14 items-center justify-center rounded-2xl font-heading text-xl font-semibold transition-colors",
-                      current
-                        ? "bg-primary text-primary-foreground"
-                        : "text-foreground hover:bg-accent",
-                    )}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className="shrink-0 border-t border-hairline p-6">
-          <Link
-            href="/chat"
-            onClick={() => setOpen(false)}
-            className={cn(buttonVariants({ variant: "highlight", size: "lg" }), "w-full")}
-          >
-            Try the demo
-          </Link>
-        </div>
-      </dialog>
+            <ul className="flex flex-col gap-1 p-3 text-center">
+              {navLinks.map(({ href, label }) => {
+                const current = pathname === href || pathname.startsWith(`${href}/`);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={current ? "page" : undefined}
+                      onClick={close}
+                      className={cn(
+                        "flex h-11 items-center justify-center rounded-xl text-base font-semibold transition-colors",
+                        current
+                          ? "bg-primary text-primary-foreground"
+                          : "text-foreground hover:bg-accent",
+                      )}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+              <li className="pt-2">
+                <Link
+                  href="/chat"
+                  onClick={close}
+                  className={cn(buttonVariants({ variant: "highlight" }), "w-full")}
+                >
+                  Try the demo
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </>
+      )}
     </>
   );
 }
@@ -140,7 +120,7 @@ export function MobileNavFallback() {
       type="button"
       disabled
       aria-label="Open menu"
-      className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-card"
+      className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card"
     >
       <Menu aria-hidden className="size-5" />
     </button>

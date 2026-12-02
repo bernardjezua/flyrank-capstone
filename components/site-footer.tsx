@@ -16,7 +16,7 @@ const columns = [
   {
     title: "More",
     links: [
-      { href: "/chat", label: "Sprint coach" },
+      { href: "/chat", label: "Chat" },
       { href: "/settings", label: "Settings" },
       { href: "/health", label: "Health check" },
     ],
