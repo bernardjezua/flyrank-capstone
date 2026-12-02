@@ -6,7 +6,7 @@ The app is **Sprintwise**, a personal site for tracking work sprints.
 
 ## Status
 
-App shell and routing are in place: brand tokens, header navigation, theme toggle and placeholder screens for the board, sprints, new sprint, sprint details, settings and a health check. The board itself comes next.
+App shell and routing are in place: brand tokens, header navigation, theme toggle and placeholder screens for the board, sprints, new sprint, sprint details, settings and a health check. A streaming AI chat lives at `/chat`. The board itself comes next.
 
 ## Stack
 
@@ -45,6 +45,17 @@ Copy `.env.example` to `.env.local`. Never commit real values.
 | Name | Purpose |
 | --- | --- |
 | `HEALTHCHECK_URL` | Public JSON API fetched by `/health`. Defaults to this repo's GitHub API URL. |
+| `ANTHROPIC_API_KEY` | Server-side key for the `/chat` route. Without it the route returns a 503. Never expose it with a `NEXT_PUBLIC_` prefix. |
+
+## Streaming chat
+
+The `/chat` screen streams Claude replies token by token with the AI SDK.
+
+- Model, effort, system prompt and input limits: [lib/chat-config.ts](lib/chat-config.ts)
+- Server route handler (`streamText`): [app/api/chat/route.ts](app/api/chat/route.ts)
+- Client chat component (`useChat`): [components/chat/chat.tsx](components/chat/chat.tsx)
+
+The conversation is kept in `localStorage`, so a refresh does not lose it.
 
 ## Deployment
 
