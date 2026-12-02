@@ -7,7 +7,10 @@ import NewSprintPage from "@/app/sprints/new/page";
 import SprintsPage from "@/app/sprints/page";
 import { SiteNav } from "@/components/site-nav";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/sprints/new" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/sprints/new",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 describe("placeholder routes", () => {
   it.each([

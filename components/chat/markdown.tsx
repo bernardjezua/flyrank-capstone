@@ -90,7 +90,7 @@ function renderInline(text: string): ReactNode {
       return (
         <code
           key={i}
-          className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]"
+          className="rounded-sm bg-card px-1 py-0.5 font-mono text-[0.9em]"
         >
           {part.slice(1, -1)}
         </code>
@@ -113,7 +113,7 @@ export function Markdown({ text }: { text: string }) {
               <pre
                 key={i}
                 tabIndex={0}
-                className="overflow-x-auto rounded-md border border-border bg-muted p-3 font-mono text-sm"
+                className="overflow-x-auto rounded-lg border border-hairline bg-card p-3 font-mono text-sm"
               >
                 <code>{block.text}</code>
               </pre>

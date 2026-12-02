@@ -13,6 +13,8 @@ import {
 
 import { Markdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/input";
+import { LogoMark } from "@/components/wordmark";
 
 const STORAGE_KEY = "sprintwise-chat-v1";
 // How close to the bottom still counts as "at the bottom", in px.
@@ -208,7 +210,7 @@ export function Chat({
     if (message.role === "user") {
       return [
         <li key={message.id} className={`flex justify-end ${enter}`}>
-          <p className="max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-4 py-2 break-words whitespace-pre-wrap text-secondary-foreground">
+          <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 break-words whitespace-pre-wrap text-primary-foreground">
             <span className="sr-only">You: </span>
             {textOf(message)}
           </p>
@@ -220,9 +222,10 @@ export function Chat({
     return [
       <li
         key={`reply-${messages[i - 1]?.id}`}
-        className={`flex justify-start ${enter}`}
+        className={`flex items-start gap-3 ${enter}`}
       >
-        <div className="max-w-[92%] py-2 leading-relaxed">
+        <LogoMark variant="tile" className="mt-0.5 size-8" />
+        <div className="max-w-[88%] rounded-2xl rounded-tl-md bg-muted px-4 py-2.5 leading-relaxed">
           <span className="sr-only">Coach: </span>
           {text ? <Markdown text={text} /> : <ThinkingDots />}
         </div>
@@ -231,8 +234,9 @@ export function Chat({
   });
   if (awaitingFirstToken && last?.role === "user") {
     items.push(
-      <li key={`reply-${last.id}`} className="flex justify-start">
-        <div className="py-2">
+      <li key={`reply-${last.id}`} className="flex items-start gap-3">
+        <LogoMark variant="tile" className="mt-0.5 size-8" />
+        <div className="rounded-2xl rounded-tl-md bg-muted px-4 py-2.5">
           <span className="sr-only">The coach is thinking</span>
           <ThinkingDots />
         </div>
@@ -241,16 +245,20 @@ export function Chat({
   }
 
   return (
-    <div className={`mx-auto flex w-full ${className} flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground`}>
+    <div
+      className={`mx-auto flex w-full ${className} flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground`}
+    >
       <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-2">
-        <p className="text-sm font-medium">Sprintwise Coach</p>
+        <p className="flex items-center gap-2 font-semibold">
+          <LogoMark variant="tile" className="size-6" />
+          Sprintwise Coach
+        </p>
         <Button
           type="button"
           variant="ghost"
           size="sm"
           onClick={handleNewChat}
           disabled={busy || messages.length === 0}
-          className="min-h-9"
         >
           <RotateCcw aria-hidden="true" />
           New chat
@@ -269,7 +277,7 @@ export function Chat({
           className="h-full overflow-y-auto overscroll-contain px-4 py-4"
         >
           {messages.length === 0 ? (
-            <div className="flex h-full flex-col items-start justify-end gap-3">
+            <div className="flex h-full flex-col items-start justify-end gap-4">
               <div className="flex flex-col gap-1">
                 <h2 className="text-3xl">What are we planning?</h2>
                 <p className="text-muted-foreground">
@@ -282,7 +290,7 @@ export function Chat({
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-auto min-h-11 py-2 text-left whitespace-normal"
+                      size="wrap"
                       onClick={() => send(suggestion)}
                     >
                       {suggestion}
@@ -303,7 +311,7 @@ export function Chat({
           {error && (
             <div
               role="alert"
-              className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-destructive p-3 text-sm text-destructive"
+              className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-destructive p-3 text-sm font-medium text-destructive"
             >
               <span>Couldn&apos;t get a reply</span>
               <Button
@@ -311,7 +319,6 @@ export function Chat({
                 variant="outline"
                 size="sm"
                 onClick={() => regenerate()}
-                className="min-h-9"
               >
                 Retry
               </Button>
@@ -322,9 +329,10 @@ export function Chat({
         {showJump && (
           <Button
             type="button"
-            variant="secondary"
+            variant="default"
+            size="sm"
             onClick={jumpToLatest}
-            className="absolute bottom-3 left-1/2 h-10 -translate-x-1/2 border-border shadow-md"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-lg"
           >
             <ArrowDown aria-hidden="true" />
             Jump to latest
@@ -345,7 +353,7 @@ export function Chat({
         <label htmlFor="chat-input" className="sr-only">
           Message to Sprintwise Coach
         </label>
-        <textarea
+        <Textarea
           id="chat-input"
           ref={textareaRef}
           rows={1}
@@ -355,26 +363,17 @@ export function Chat({
           placeholder="Message the coach"
           maxLength={MAX_INPUT_CHARS}
           enterKeyHint="send"
-          className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-base transition-colors placeholder:text-muted-foreground"
+          className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none"
         />
         {busy ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleStop}
-            className="h-11 min-w-11 gap-2 px-3"
-          >
+          <Button type="button" variant="outline" onClick={handleStop}>
             <Square aria-hidden="true" className="fill-current" />
             <span>
               Stop<span className="sr-only"> generating</span>
             </span>
           </Button>
         ) : (
-          <Button
-            type="submit"
-            disabled={!input.trim()}
-            className="h-11 min-w-11 gap-2 px-3"
-          >
+          <Button type="submit" disabled={!input.trim()}>
             <ArrowUp aria-hidden="true" />
             <span>Send</span>
           </Button>

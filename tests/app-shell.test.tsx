@@ -13,7 +13,7 @@ describe("app shell", () => {
       "href",
       "/",
     );
-    expect(screen.getByRole("link", { name: "Chat" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Coach" })).toHaveAttribute(
       "href",
       "/chat",
     );

@@ -1,7 +1,10 @@
-export default function Loading() {
+import { Container } from "@/components/container";
+import { Loading } from "@/components/empty-state";
+
+export default function SprintLoading() {
   return (
-    <p role="status" className="text-muted-foreground">
-      Loading sprint…
-    </p>
+    <Container>
+      <Loading label="Loading sprint…" />
+    </Container>
   );
 }
