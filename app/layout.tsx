@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Space_Grotesk } from "next/font/google";
 
 import { SiteFooter } from "@/components/site-footer";
@@ -18,6 +18,10 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
+
+// On Android the on-screen keyboard shrinks the page, so the chat input stays
+// visible above it instead of being covered. (iOS Safari ignores this.)
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export const metadata: Metadata = {
   title: {
