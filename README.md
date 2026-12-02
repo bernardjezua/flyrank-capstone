@@ -14,7 +14,7 @@ Every screen is built: a landing page, the board, sprints (list, new, details), 
 - Next.js (App Router), Tailwind CSS v4, shadcn/ui
 - Space Grotesk (headings) and Figtree (body) via `next/font`
 - react-hook-form + zod
-- Vitest + Testing Library
+- Vitest + Testing Library, Playwright (end to end)
 - Git with Conventional Commits
 - Claude Code as the AI assistant
 
@@ -37,6 +37,7 @@ Open http://localhost:3000.
 | Lint | `npm run lint` |
 | Typecheck | `npm run typecheck` |
 | Test | `npm test` |
+| End-to-end test | `npm run test:e2e` |
 | Build | `npm run build` |
 
 ## Environment variables
@@ -97,6 +98,13 @@ Every failure in the chat has a designed state, an action and a screen-reader an
 | A page crashes or does not exist | `app/error.tsx` (try again) and `app/not-found.tsx` |
 
 Test the failures on any preview or locally (disabled in production) by opening `/chat?sabotage=<mode>` and sending a message. Modes: `error` (503), `rate-limit` (429), `midstream` (partial reply, then an API error), `drop` (partial reply, then the connection is cut) and `bad-tool` (a tool result with the wrong shape). See [lib/chat-sabotage.ts](lib/chat-sabotage.ts); the same paths run on every commit in [tests/chat-errors.test.tsx](tests/chat-errors.test.tsx).
+
+## Testing
+
+- **Component tests** (`tests/`, Vitest + Testing Library) query by role and label, never by class or test id. The chat is tested across empty, pending, streaming, stopped, slow and error states; the sprint form for validation; the sprint health card for each tool state.
+- **The AI is always mocked.** Tests replace `fetch` with [tests/helpers/mock-chat-route.ts](tests/helpers/mock-chat-route.ts) (or use the route's own `?sabotage=` modes), so no test calls the model or needs an API key.
+- **End to end** (`e2e/`, Playwright, Pixel 7 viewport): home, open the assistant, ask about a sprint, read the answer and health card; plus a failed reply and its retry. First run: `npx playwright install chromium`.
+- **CI** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs lint, typecheck, unit tests, build and e2e on every push and pull request. To make failures block merging, require the `Lint, typecheck, test, build, e2e` check in branch protection for `staging` and `main`.
 
 ## Deployment
 
