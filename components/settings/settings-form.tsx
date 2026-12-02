@@ -28,6 +28,7 @@ export function SettingsForm() {
     <Settings
       sprintDays={String(data.settings.sprintDays) as SettingsFormValues["sprintDays"]}
       sprintCount={data.sprints.length}
+      coachContext={data.settings.coachContext}
     />
   );
 }
@@ -35,20 +36,23 @@ export function SettingsForm() {
 function Settings({
   sprintDays,
   sprintCount,
+  coachContext,
 }: {
   sprintDays: SettingsFormValues["sprintDays"];
   sprintCount: number;
+  coachContext: boolean;
 }) {
   const [announcement, setAnnouncement] = useState("");
   const [confirming, setConfirming] = useState(false);
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
-    defaultValues: { sprintDays },
+    defaultValues: { sprintDays, coachContext },
   });
 
   function save(values: SettingsFormValues) {
     actions.setSprintDays(Number(values.sprintDays));
+    actions.setCoachContext(values.coachContext);
     setAnnouncement(`Saved. New sprints default to ${values.sprintDays} days`);
   }
 
@@ -84,6 +88,21 @@ function Settings({
             ))}
           </div>
         </fieldset>
+        <label className="mt-5 flex cursor-pointer items-start gap-3 border-t border-hairline pt-5">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+            {...form.register("coachContext", {
+              onChange: () => form.handleSubmit(save)(),
+            })}
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="font-semibold">Share my sprints with the assistant</span>
+            <span className="text-sm text-muted-foreground">
+              Lets it talk about what you actually did. Sent to Gemini with your messages
+            </span>
+          </span>
+        </label>
       </form>
 
       <section

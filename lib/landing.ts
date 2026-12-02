@@ -24,7 +24,7 @@ export const stack: readonly StackItem[] = [
   { icon: siTailwindcss, name: "Tailwind CSS 4", role: "Design tokens and styling" },
   { image: "/logos/shadcn.svg", name: "shadcn/ui", role: "Accessible components on Base UI" },
   { icon: siZod, name: "Zod", role: "Forms and validation at every boundary" },
-  { image: "/logos/gemini.svg", name: "Google Gemini", role: "Powers the sprint coach" },
+  { image: "/logos/gemini.svg", name: "Google Gemini", role: "Powers the sprint assistant" },
   { icon: siVitest, name: "Vitest", role: "Tests with Testing Library" },
   { icon: siVercel, name: "Vercel", role: "Hosting, previews and the AI SDK" },
 ];
@@ -43,27 +43,27 @@ export const reasons = [
     text: "There is no account to create. Sprints and tasks are saved in your browser.",
   },
   {
-    title: "A coach when you want one",
-    text: "Ask the AI coach to scope, split and review the work, or ignore it and just use the board.",
+    title: "An assistant when you want one",
+    text: "Ask the AI assistant to scope, split and review the work, or ignore it and just use the board.",
   },
 ] as const;
 
 export const faq = [
   {
     q: "Is Sprintwise free to use?",
-    a: "Yes. Every screen works without an account or a payment, including the sprint coach demo.",
+    a: "Yes. Every screen works without an account or a payment, including the sprint assistant demo.",
   },
   {
     q: "Where is my data stored?",
-    a: "In your browser, using local storage. Nothing is sent to a server except the messages you type to the coach. Clearing site data erases your sprints, and Settings has a reset button that restores the example sprint.",
+    a: "In your browser, using local storage. The only things that leave it are the messages you type to the assistant and, unless you switch it off in Settings, a short summary of your sprints and tasks so the assistant can give specific advice. Clearing site data erases your sprints, and Settings has a reset button that restores the example sprint.",
   },
   {
     q: "Can I use it on my phone?",
     a: "Yes. The layout is built from 360 pixels up. Your data lives in one browser on one device, so a sprint planned on your laptop will not appear on your phone.",
   },
   {
-    q: "What powers the sprint coach?",
-    a: "Google Gemini, called through the Vercel AI SDK. Replies stream in as they are generated, and you can stop one at any time. Your messages go to the model provider, so do not paste anything confidential.",
+    q: "What powers the sprint assistant?",
+    a: "Google Gemini, called through the Vercel AI SDK. Replies stream in as they are generated, and you can stop one at any time. Your messages and, if you allow it, your sprint summary go to the model provider, so do not keep anything confidential in task names.",
   },
   {
     q: "How long can a sprint be?",

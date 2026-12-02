@@ -33,7 +33,11 @@ export type Task = {
   status: Status;
 };
 
-export type Settings = { sprintDays: number };
+export type Settings = {
+  sprintDays: number;
+  /** Whether the assistant may see the user's sprints and tasks. */
+  coachContext: boolean;
+};
 
 export type State = {
   sprints: Sprint[];
@@ -68,6 +72,7 @@ export type TaskFormValues = z.infer<typeof taskFormSchema>;
 
 export const settingsFormSchema = z.object({
   sprintDays: z.enum(SPRINT_LENGTHS),
+  coachContext: z.boolean(),
 });
 export type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
@@ -107,7 +112,7 @@ export function seedState(today: string): State {
       },
     ],
     tasks: titles.map(([title, status]) => ({ id: id(), sprintId, title, status })),
-    settings: { sprintDays: 5 },
+    settings: { sprintDays: 5, coachContext: true },
     activeSprintId: sprintId,
   };
 }

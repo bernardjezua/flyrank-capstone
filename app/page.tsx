@@ -32,7 +32,7 @@ const included = [
   "Unlimited sprints and tasks",
   "The five-column board",
   "Day-by-day sprint schedule",
-  "The AI sprint coach",
+  "The AI sprint assistant",
   "Saved in your browser, on any device you use",
 ] as const;
 
@@ -93,7 +93,7 @@ export default function Home() {
                 style={heroIn(200).style}
               >
                 Sprintwise is a calm sprint board for one person. Set a goal, move
-                every task from backlog to done, and ask the built-in coach when
+                every task from backlog to done, and ask the built-in assistant when
                 you are stuck on scope.
               </p>
               <div
@@ -114,7 +114,7 @@ export default function Home() {
                 )}
                 style={heroIn(400).style}
               >
-                {["Works on your phone", "Your data stays in your browser", "Keyboard friendly"].map((t) => (
+                {["Works on your phone", "Saved in your browser", "Keyboard friendly"].map((t) => (
                   <li key={t} className="flex items-center gap-2">
                     <Check aria-hidden className="size-4 text-highlight" />
                     {t}
@@ -180,7 +180,7 @@ export default function Home() {
       {/* Why Sprintwise: bento */}
       <section aria-labelledby="why-heading" className="pb-16 sm:pb-24">
         <Container className="flex flex-col gap-10">
-          <Reveal className="flex max-w-2xl flex-col gap-3">
+          <Reveal className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
             <h2 id="why-heading" className="text-3xl sm:text-4xl">
               Why Sprintwise?
             </h2>
@@ -229,7 +229,7 @@ export default function Home() {
             <Reveal variant="scale" delay={60} className="flex lg:col-span-2">
               <div className="flex w-full flex-col gap-4 rounded-3xl bg-primary p-6 text-primary-foreground transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl">
                 <MessagesSquare aria-hidden className="size-7 text-highlight" />
-                <h3 className="text-xl">A coach when you want one</h3>
+                <h3 className="text-xl">An assistant when you want one</h3>
                 <p className="rounded-2xl bg-primary-foreground/10 p-4 text-primary-foreground/95">
                   &ldquo;Keep roughly 60% of your hours for the goal and park the
                   rest in the backlog.&rdquo;
@@ -243,7 +243,7 @@ export default function Home() {
                 <h3 className="text-xl">Your data stays with you</h3>
                 <p className="text-muted-foreground">
                   There is no account to create. Sprints and tasks are saved in
-                  your browser, and one button wipes them.
+                  your browser, and the assistant only sees them if you allow it.
                 </p>
               </div>
             </Reveal>
@@ -274,7 +274,7 @@ export default function Home() {
       {/* How it works */}
       <section aria-labelledby="how-heading" className="bg-card py-16 sm:py-24">
         <Container className="flex flex-col gap-16 sm:gap-24">
-          <Reveal className="flex max-w-2xl flex-col gap-3">
+          <Reveal className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
             <h2 id="how-heading" className="text-3xl sm:text-4xl">
               One sprint, three moves
             </h2>
@@ -336,9 +336,9 @@ export default function Home() {
       </section>
 
       {/* Gallery */}
-      <section aria-labelledby="gallery-heading" className="pb-16 sm:pb-24">
+      <section aria-labelledby="gallery-heading" className="py-16 sm:py-24">
         <Container className="flex flex-col gap-10">
-          <Reveal className="flex max-w-2xl flex-col gap-3">
+          <Reveal className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
             <h2 id="gallery-heading" className="text-3xl sm:text-4xl">
               From sticky note to shipped
             </h2>
@@ -380,7 +380,7 @@ export default function Home() {
       {/* Who it is for */}
       <section aria-labelledby="who-heading" className="bg-card py-16 sm:py-24">
         <Container className="flex flex-col gap-10">
-          <Reveal className="flex max-w-2xl flex-col gap-3">
+          <Reveal className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
             <h2 id="who-heading" className="text-3xl sm:text-4xl">
               Made for people who plan their own week
             </h2>
@@ -432,7 +432,7 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-          <div>
+          <div className="text-center">
             <Link href="/sprints/new" className={buttonVariants({ size: "lg" })}>
               Plan a sprint
               <ArrowRight aria-hidden />
@@ -449,7 +449,7 @@ export default function Home() {
         <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal variant="left" className="flex flex-col gap-6">
             <h2 id="coach-heading" className="text-3xl sm:text-4xl">
-              Stuck on scope? Ask the coach
+              Stuck on scope? Ask the assistant
             </h2>
             <p className="text-lg text-muted-foreground">
               Describe the work and get a plan you can edit: what fits in five
@@ -537,12 +537,12 @@ export default function Home() {
               Questions, answered
             </h2>
             <p className="text-lg text-muted-foreground">
-              Anything missing? The sprint coach can answer planning questions
+              Anything missing? The sprint assistant can answer planning questions
               too.
             </p>
             <div>
               <Link href="/chat" className={buttonVariants({ variant: "outline", size: "lg" })}>
-                Ask the coach
+                Ask the assistant
                 <ArrowRight aria-hidden />
               </Link>
             </div>
@@ -579,7 +579,7 @@ export default function Home() {
               Start your first sprint today
             </h2>
             <p className="max-w-xl text-lg text-primary-foreground/90">
-              Plan it in a minute, then try the coach if you want a second
+              Plan it in a minute, then try the assistant if you want a second
               opinion.
             </p>
             <div className="flex flex-wrap gap-3 sm:justify-center">

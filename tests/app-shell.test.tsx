@@ -14,7 +14,7 @@ describe("app shell", () => {
       "href",
       "/",
     );
-    expect(screen.getByRole("link", { name: "Coach" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Chat" })).toHaveAttribute(
       "href",
       "/chat",
     );
@@ -32,32 +32,34 @@ describe("app shell", () => {
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Sprintwise");
   });
 
-  it("folds the links into a sidebar menu that opens and closes", async () => {
+  it("folds the links into a compact menu under the header that opens and closes", async () => {
     const user = userEvent.setup();
     render(<SiteHeader />);
 
     const toggle = screen.getByRole("button", { name: "Open menu" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    const menu = document.getElementById("mobile-menu") as HTMLDialogElement;
-    expect(menu).not.toBeNull();
-    expect(menu.hasAttribute("open")).toBe(false);
+    expect(document.getElementById("mobile-menu")).toBeNull();
 
     await user.click(toggle);
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(menu.hasAttribute("open")).toBe(true);
+    const close = screen.getByRole("button", { name: "Close menu", expanded: true });
+    expect(close).toHaveAttribute("aria-controls", "mobile-menu");
+    const menu = document.getElementById("mobile-menu") as HTMLElement;
     expect(menu.querySelectorAll("a")).toHaveLength(6); // five links plus the demo button
+    // A dropdown panel, not a full-height sidebar.
+    expect(menu.className).toContain("top-full");
+    expect(menu.className).not.toContain("inset-y-0");
 
     await user.keyboard("{Escape}");
-    expect(menu.hasAttribute("open")).toBe(false);
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("mobile-menu")).toBeNull();
+    expect(screen.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("closes the sidebar after choosing a link", async () => {
+  it("closes the menu after choosing a link", async () => {
     const user = userEvent.setup();
     render(<SiteHeader />);
     await user.click(screen.getByRole("button", { name: "Open menu" }));
-    const menu = document.getElementById("mobile-menu") as HTMLDialogElement;
+    const menu = document.getElementById("mobile-menu") as HTMLElement;
     await user.click(menu.querySelector('a[href="/board"]') as HTMLAnchorElement);
-    expect(menu.hasAttribute("open")).toBe(false);
+    expect(document.getElementById("mobile-menu")).toBeNull();
   });
 });

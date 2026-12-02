@@ -17,7 +17,7 @@ describe("landing page", () => {
   it("does not embed the live chat", () => {
     render(<Home />);
     expect(
-      screen.queryByRole("textbox", { name: "Message to Sprintwise Coach" }),
+      screen.queryByRole("textbox", { name: "Message to Sprintwise Assistant" }),
     ).not.toBeInTheDocument();
   });
 

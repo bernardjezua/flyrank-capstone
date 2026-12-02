@@ -15,6 +15,7 @@ import {
   CHAT_PROVIDER_OPTIONS,
   CHAT_SYSTEM_PROMPT,
 } from "@/lib/chat-config";
+import { sanitizeCoachContext } from "@/lib/coach-context";
 import { getServerEnv } from "@/lib/env";
 
 // Seconds. Long enough for a full reply, short enough to cap runaway cost.
@@ -48,6 +49,12 @@ export async function POST(req: Request) {
   }
   const messages = validated.data;
 
+  // Optional briefing about the user's sprints. Validated and size-capped like any input.
+  const context =
+    typeof body === "object" && body !== null && "context" in body
+      ? sanitizeCoachContext(body.context)
+      : null;
+
   if (messages.length > CHAT_MAX_MESSAGES) {
     return jsonError("This conversation is too long. Start a new chat.", 413);
   }
@@ -62,7 +69,9 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: google(CHAT_MODEL),
-    instructions: CHAT_SYSTEM_PROMPT,
+    instructions: context
+      ? `${CHAT_SYSTEM_PROMPT}\n\n<sprintwise-data>\n${context}\n</sprintwise-data>`
+      : CHAT_SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
     maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
     providerOptions: CHAT_PROVIDER_OPTIONS,

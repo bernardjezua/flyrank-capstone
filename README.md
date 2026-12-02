@@ -6,7 +6,7 @@ The app is **Sprintwise**, a personal site for tracking work sprints.
 
 ## Status
 
-Every screen is built: a landing page, the board, sprints (list, new, details), settings, the streaming sprint coach at `/chat` and a health check. Sprints and tasks live in the browser (`localStorage`), so there is no database to set up.
+Every screen is built: a landing page, the board, sprints (list, new, details), settings, the streaming sprint assistant at `/chat` and a health check. Sprints and tasks live in the browser (`localStorage`), so there is no database to set up.
 
 ## Stack
 

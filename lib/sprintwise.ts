@@ -34,7 +34,10 @@ function read(): State {
         return {
           sprints: parsed.sprints,
           tasks: parsed.tasks,
-          settings: { sprintDays: parsed.settings?.sprintDays ?? 5 },
+          settings: {
+            sprintDays: parsed.settings?.sprintDays ?? 5,
+            coachContext: parsed.settings?.coachContext ?? true,
+          },
           activeSprintId: parsed.activeSprintId ?? parsed.sprints[0]?.id ?? null,
         };
       }
@@ -74,6 +77,11 @@ function commit(next: State) {
     // Storage full or blocked: the app keeps working for this session.
   }
   listeners.forEach((l) => l());
+}
+
+/** The current state outside React (for building a request), or null on the server. */
+export function getSprintwiseState(): State | null {
+  return getSnapshot();
 }
 
 /** Returns the whole state, or null until the browser has loaded it. */
@@ -140,6 +148,11 @@ export const actions = {
   setSprintDays(days: number) {
     const s = current();
     commit({ ...s, settings: { ...s.settings, sprintDays: days } });
+  },
+
+  setCoachContext(on: boolean) {
+    const s = current();
+    commit({ ...s, settings: { ...s.settings, coachContext: on } });
   },
 
   /** Wipes everything and restores the example sprint. */

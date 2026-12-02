@@ -21,7 +21,7 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "Sprintwise: track your sprints",
+    default: "Sprintwise | Track Your Sprints, Rank Your Progress",
     template: "%s | Sprintwise",
   },
   description:

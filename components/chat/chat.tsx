@@ -2,6 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
+import Link from "next/link";
 import { ArrowDown, ArrowUp, Square } from "lucide-react";
 import {
   useEffect,
@@ -15,20 +16,32 @@ import { Markdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/wordmark";
 import { textOfMessage as textOf } from "@/lib/chat-history";
+import { buildCoachContext } from "@/lib/coach-context";
+import { toIso } from "@/lib/dates";
+import { getSprintwiseState, useSprintwise } from "@/lib/sprintwise";
 
 // How close to the bottom still counts as "at the bottom", in px.
 const PIN_THRESHOLD = 64;
 const MAX_INPUT_CHARS = 4000;
 
 const SUGGESTIONS = [
-  { title: "Scope a sprint", text: "Help me scope a one-week sprint" },
-  { title: "Break down a task", text: "Break 'launch a landing page' into tasks" },
-  { title: "Run a retro", text: "Give me a quick retro template" },
-  { title: "Fix a stuck sprint", text: "My sprint is behind. What should I cut?" },
+  { title: "Review my sprint", text: "How is my current sprint going?" },
+  { title: "What's next", text: "What should I work on next?" },
+  { title: "Run the retro", text: "Help me run a retro for this sprint" },
+  { title: "Plan the next one", text: "Plan my next sprint from what is left" },
 ] as const;
 
 // Created once: a stable transport keeps useChat from resetting between renders.
-const transport = new DefaultChatTransport({ api: "/api/chat" });
+// The body is a function, so every message carries a fresh briefing on the user's
+// sprints (unless they switched it off in Settings).
+const transport = new DefaultChatTransport({
+  api: "/api/chat",
+  body: () => {
+    const state = getSprintwiseState();
+    if (!state?.settings.coachContext) return {};
+    return { context: buildCoachContext(state, toIso(new Date())) };
+  },
+});
 
 function ThinkingDots() {
   return (
@@ -78,6 +91,8 @@ export function Chat({
   const interactedRef = useRef(false);
 
   const busy = status === "submitted" || status === "streaming";
+  const data = useSprintwise();
+  const sharing = !!data?.settings.coachContext && data.sprints.length > 0;
   const last = messages.at(-1);
 
   useEffect(() => {
@@ -168,8 +183,8 @@ export function Chat({
 
   let announcement = "";
   if (error) announcement = "Something went wrong.";
-  else if (status === "submitted") announcement = "The coach is thinking.";
-  else if (status === "streaming") announcement = "The coach is responding.";
+  else if (status === "submitted") announcement = "The assistant is thinking.";
+  else if (status === "streaming") announcement = "The assistant is responding.";
   else if (stopped) announcement = "Generation stopped.";
   else if (last?.role === "assistant") announcement = "Response complete.";
 
@@ -196,7 +211,7 @@ export function Chat({
       >
         <LogoMark variant="tile" className="mt-0.5 size-7" />
         <div className="min-w-0 max-w-[92%] rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 text-base leading-relaxed shadow-sm">
-          <span className="sr-only">Coach: </span>
+          <span className="sr-only">Assistant: </span>
           {text ? <Markdown text={text} /> : <ThinkingDots />}
         </div>
       </li>,
@@ -207,7 +222,7 @@ export function Chat({
       <li key={`reply-${last.id}`} className="flex items-start gap-3">
         <LogoMark variant="tile" className="mt-0.5 size-7" />
         <div className="rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 shadow-sm">
-          <span className="sr-only">The coach is thinking</span>
+          <span className="sr-only">The assistant is thinking</span>
           <ThinkingDots />
         </div>
       </li>,
@@ -299,10 +314,10 @@ export function Chat({
       <div className="px-4 pb-3 sm:px-6">
         <form
           onSubmit={handleSubmit}
-          className="mx-auto flex w-full max-w-5xl items-end gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-md"
+          className="mx-auto flex w-full max-w-5xl items-end gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-md transition-colors hover:border-foreground/50 focus-within:border-ring focus-within:outline focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ring"
         >
           <label htmlFor="chat-input" className="sr-only">
-            Message to Sprintwise Coach
+            Message to Sprintwise Assistant
           </label>
           <textarea
             id="chat-input"
@@ -311,10 +326,10 @@ export function Chat({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Message the coach"
+            placeholder="Message the assistant"
             maxLength={MAX_INPUT_CHARS}
             enterKeyHint="send"
-            className="field-sizing-content max-h-48 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-3 py-2 text-[16px] placeholder:text-muted-foreground"
+            className="field-sizing-content max-h-48 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-3 py-2 text-sm placeholder:text-sm placeholder:text-muted-foreground focus-visible:outline-none sm:text-base sm:placeholder:text-base"
           />
           {busy ? (
             <Button type="button" variant="outline" onClick={handleStop}>
@@ -331,7 +346,22 @@ export function Chat({
           )}
         </form>
         <p className="mx-auto mt-1.5 max-w-5xl text-center text-xs text-muted-foreground">
-          Gemini can make mistakes. Check important info
+          {sharing ? (
+            <>
+              Using your sprint data.{" "}
+              <Link href="/settings" className="underline underline-offset-2">
+                Change
+              </Link>
+            </>
+          ) : (
+            <>
+              Sprint data is off.{" "}
+              <Link href="/settings" className="underline underline-offset-2">
+                Turn on
+              </Link>
+            </>
+          )}
+          {" · "}Our AI can make mistakes.
         </p>
       </div>
     </div>
