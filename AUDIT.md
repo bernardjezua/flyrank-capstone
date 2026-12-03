@@ -4,13 +4,23 @@ Accessibility and performance audit of Sprintwise (Lighthouse, mobile preset).
 
 ## Scores
 
-| Category | Before (estimated) | After (measured) |
+| Category | Before (staging) | After (production) |
 | --- | --- | --- |
 | Performance | 80 | 98 |
 | Accessibility | 98 | 100 |
 | Best Practices | 98 | 100 |
 | SEO | 100 | 100 |
 | Agentic Browsing | 2/2 | 2/2 |
+
+Both runs are PageSpeed Insights (Lighthouse), mobile, on Dec 4, 2026. Before is `staging-sprint-wise.vercel.app`, after is `sprint-wise.vercel.app`.
+
+### Before
+
+![PageSpeed Insights mobile report for staging: Performance 80, Accessibility 98, Best Practices 98, SEO 100, Agentic Browsing 2/2](docs/audit/lighthouse-before.png)
+
+### After
+
+![PageSpeed Insights mobile report for production: Performance 98, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 2/2](docs/audit/lighthouse-after.png)
 
 ## Method
 
