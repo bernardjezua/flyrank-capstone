@@ -36,9 +36,8 @@ describe("board", () => {
     await user.click(screen.getByRole("button", { name: "Add task" }));
 
     expect(within(column("To do")).getByText("Write the retro notes")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Added “Write the retro notes” to To do",
-    );
+    // dnd-kit adds its own live region, so find ours by its text.
+    expect(screen.getByText("Added “Write the retro notes” to To do")).toBeInTheDocument();
   });
 
   it("moves a task to the next column by keyboard and announces it", async () => {
@@ -53,9 +52,7 @@ describe("board", () => {
 
     expect(within(column("In progress")).getByText("Plan the retro")).toBeInTheDocument();
     expect(within(column("To do")).queryByText("Plan the retro")).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Moved “Plan the retro” to In progress",
-    );
+    expect(screen.getByText("Moved “Plan the retro” to In progress")).toBeInTheDocument();
   });
 
   it("disables moving past the first and last columns", () => {
@@ -64,10 +61,35 @@ describe("board", () => {
     expect(screen.getAllByRole("button", { name: "Already last column" })[0]).toBeDisabled();
   });
 
-  it("deletes a task", async () => {
+  it("asks before deleting a task, and Cancel keeps it", async () => {
     const user = userEvent.setup();
     render(<Board />);
     await user.click(screen.getByRole("button", { name: "Delete “Plan the retro”" }));
+
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this task?" });
+    expect(dialog).toHaveAccessibleDescription(/Plan the retro/);
+    // Cancel has the first focus, so Enter can never delete by accident.
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByText("Plan the retro")).toBeInTheDocument();
+  });
+
+  it("deletes a task once it is confirmed and announces it", async () => {
+    const user = userEvent.setup();
+    render(<Board />);
+    await user.click(screen.getByRole("button", { name: "Delete “Plan the retro”" }));
+    await user.click(await screen.findByRole("button", { name: "Delete task" }));
+
     expect(screen.queryByText("Plan the retro")).not.toBeInTheDocument();
+    expect(screen.getByText("Deleted “Plan the retro”")).toBeInTheDocument();
+  });
+
+  it("gives every card a keyboard drag handle next to the arrow buttons", () => {
+    render(<Board />);
+    const handle = screen.getByRole("button", { name: "Drag “Plan the retro”" });
+    expect(handle).toHaveAttribute("aria-roledescription", "draggable");
+    expect(handle).toHaveAttribute("tabindex", "0");
   });
 });

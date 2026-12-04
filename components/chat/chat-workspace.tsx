@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 
 import { Chat } from "@/components/chat/chat";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { WorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { NEW_CHAT_TITLE } from "@/lib/chat-history";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 export function ChatWorkspace() {
   const history = useChatHistory();
   const [busy, setBusy] = useState(false);
+  const [toDelete, setToDelete] = useState<{ id: string; title: string } | null>(null);
 
   const activeId = history?.activeId;
   const persist = useCallback(
@@ -95,7 +97,7 @@ export function ChatWorkspace() {
                         disabled={busy}
                         aria-label={`Delete chat “${c.title}”`}
                         className="text-muted-foreground hover:text-destructive"
-                        onClick={() => chatActions.remove(c.id)}
+                        onClick={() => setToDelete(c)}
                       >
                         <Trash2 aria-hidden />
                       </Button>
@@ -122,6 +124,16 @@ export function ChatWorkspace() {
         initialMessages={active.messages}
         onPersist={persist}
         onBusyChange={setBusy}
+      />
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title="Delete this chat?"
+        description={`“${toDelete?.title ?? ""}” and all its messages will be deleted from this browser. This can't be undone.`}
+        confirmLabel="Delete chat"
+        onConfirm={() => {
+          if (toDelete) chatActions.remove(toDelete.id);
+        }}
       />
     </WorkspaceShell>
   );
