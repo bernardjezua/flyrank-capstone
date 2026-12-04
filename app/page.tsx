@@ -15,6 +15,7 @@ import { CountUp } from "@/components/landing/count-up";
 import { LiveBoardDemo } from "@/components/landing/live-board-demo";
 import { LogoMarquee } from "@/components/landing/logo-marquee";
 import { Reveal } from "@/components/reveal";
+import { SpriteFx } from "@/components/ui/sprite-fx";
 import { SprintSheet } from "@/components/sprint-sheet";
 import { StatusDot } from "@/components/status";
 import { buttonVariants } from "@/components/ui/button";
@@ -79,7 +80,7 @@ export default function Home() {
                 style={heroIn(0).style}
               >
                 <span aria-hidden className="size-2 rounded-full bg-highlight" />
-                Free to use. No sign-up
+                Free to try. No card needed
               </p>
               <h1
                 className={cn("max-w-3xl text-4xl leading-[1.08] text-balance sm:text-5xl lg:text-6xl", heroIn(100).className)}
@@ -123,7 +124,8 @@ export default function Home() {
               </ul>
             </div>
 
-            <div className={heroIn(250).className} style={heroIn(250).style}>
+            <div className={cn("relative", heroIn(250).className)} style={heroIn(250).style}>
+              <SpriteFx name="slime" scale={2} className="absolute -bottom-10 -left-6 z-10 hidden sm:block" />
               <Image
                 src="/images/hero-multiscreen.webp"
                 alt="A person at a desk working across three screens: a project board and two calendars"

@@ -10,7 +10,7 @@ import { getSupabasePublicEnv } from "@/lib/supabase/env";
  * 1. Keeps the Supabase session fresh (refreshes the cookie before it expires).
  * 2. Decides what each visitor sees: "/" is the landing page for visitors and the
  *    signed-in home for members (same URL, like ChatGPT); /home, /account and
- *    /api/account need a session; /login bounces members to "/".
+ *    /api/account need a session; /login and /signup bounce members to "/".
  * 3. Hands every browser a random id cookie so anonymous chat trials can be counted.
  *
  * The demo pages (board, sprints, chat, settings) stay open on purpose: that is the
@@ -59,10 +59,10 @@ export async function proxy(request: NextRequest) {
   } else if (pathname === "/home") {
     // /home is an internal route behind "/": members see it at "/", never here.
     result = signedIn ? carry(NextResponse.redirect(new URL("/", request.url))) : toLogin("/");
-  } else if (pathname === "/login" && signedIn) {
+  } else if ((pathname === "/login" || pathname === "/signup") && signedIn) {
     result = carry(NextResponse.redirect(new URL("/", request.url)));
-  } else if (pathname === "/account" && !signedIn) {
-    result = toLogin("/account");
+  } else if ((pathname === "/account" || pathname === "/welcome") && !signedIn) {
+    result = toLogin(pathname);
   } else if (pathname.startsWith("/api/account") && !signedIn) {
     result = NextResponse.json({ error: "Sign in to do that." }, { status: 401 });
   }

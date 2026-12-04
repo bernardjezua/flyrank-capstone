@@ -3,12 +3,14 @@
 import Link from "next/link";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { Avatar } from "@/components/auth/avatar";
+import { greetingName } from "@/lib/profile";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
  * The auth part of the header, for the bar and for the mobile menu.
- * Visitors get "Sign in" and the demo; members get a link to their account.
+ * Visitors get "Sign in" and "Get started" (just the demo when accounts are not set up); members get a link to their account.
  */
 export function HeaderAuth({
   onNavigate,
@@ -26,43 +28,43 @@ export function HeaderAuth({
   }
 
   if (auth.status === "member") {
-    const initial = (auth.email[0] ?? "?").toUpperCase();
+    const name = greetingName(auth.profile, auth.email);
     return (
       <Link
         href="/account"
         onClick={onNavigate}
-        aria-label={`Account, signed in as ${auth.email}`}
+        aria-label={`Account for ${name}, signed in as ${auth.email}`}
         className={cn(buttonVariants({ variant: "outline", size: stacked ? "default" : "sm" }), wide)}
       >
-        <span
-          aria-hidden
-          className="flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {initial}
-        </span>
-        Account
+        <Avatar
+          src={auth.profile.avatarUrl}
+          name={auth.profile.fullName ?? auth.profile.preferredName}
+          email={auth.email}
+          className="size-6 text-xs"
+        />
+        <span className="max-w-32 truncate">{name}</span>
       </Link>
     );
   }
 
-  return (
-    <>
-      {auth.status === "visitor" && (
-        <Link
-          href="/login"
-          onClick={onNavigate}
-          className={cn(buttonVariants({ variant: "outline", size: stacked ? "default" : "sm" }), wide)}
-        >
+  const size = stacked ? "default" : "sm";
+  if (auth.status === "visitor") {
+    return (
+      <>
+        <Link href="/login" onClick={onNavigate} className={cn(buttonVariants({ variant: "outline", size }), wide)}>
           Sign in
         </Link>
-      )}
-      <Link
-        href="/chat"
-        onClick={onNavigate}
-        className={cn(buttonVariants({ variant: "highlight", size: stacked ? "default" : "sm" }), wide)}
-      >
-        Try the demo
-      </Link>
-    </>
+        <Link href="/signup" onClick={onNavigate} className={cn(buttonVariants({ variant: "highlight", size }), wide)}>
+          Get started
+        </Link>
+      </>
+    );
+  }
+
+  // No Supabase project configured: the app is the demo.
+  return (
+    <Link href="/chat" onClick={onNavigate} className={cn(buttonVariants({ variant: "highlight", size }), wide)}>
+      Try the demo
+    </Link>
   );
 }
