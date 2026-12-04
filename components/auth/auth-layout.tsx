@@ -73,7 +73,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             <p>{page.alt}</p>
             <p>
               Just looking?{" "}
-              <Link href="/board" className="font-semibold text-primary underline underline-offset-4">
+              <Link href="/chat" className="font-semibold text-primary underline underline-offset-4">
                 Try the demo
               </Link>{" "}
               with 5 free assistant messages.
