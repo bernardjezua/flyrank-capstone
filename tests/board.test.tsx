@@ -40,25 +40,10 @@ describe("board", () => {
     expect(screen.getByText("Added “Write the retro notes” to To do")).toBeInTheDocument();
   });
 
-  it("moves a task to the next column by keyboard and announces it", async () => {
-    const user = userEvent.setup();
+  it("moves cards by dragging only: there are no move buttons", () => {
     render(<Board />);
-
-    const move = screen.getByRole("button", {
-      name: "Move “Plan the retro” to In progress",
-    });
-    move.focus();
-    await user.keyboard("{Enter}");
-
-    expect(within(column("In progress")).getByText("Plan the retro")).toBeInTheDocument();
-    expect(within(column("To do")).queryByText("Plan the retro")).not.toBeInTheDocument();
-    expect(screen.getByText("Moved “Plan the retro” to In progress")).toBeInTheDocument();
-  });
-
-  it("disables moving past the first and last columns", () => {
-    render(<Board />);
-    expect(screen.getByRole("button", { name: "Already first column" })).toBeDisabled();
-    expect(screen.getAllByRole("button", { name: "Already last column" })[0]).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /^Move “/ })).not.toBeInTheDocument();
+    // The actual drop is covered end to end (e2e/board-drag.spec.ts): jsdom has no layout to hit-test.
   });
 
   it("asks before deleting a task, and Cancel keeps it", async () => {
@@ -86,7 +71,7 @@ describe("board", () => {
     expect(screen.getByText("Deleted “Plan the retro”")).toBeInTheDocument();
   });
 
-  it("gives every card a keyboard drag handle next to the arrow buttons", () => {
+  it("gives every card a keyboard drag handle", () => {
     render(<Board />);
     const handle = screen.getByRole("button", { name: "Drag “Plan the retro”" });
     expect(handle).toHaveAttribute("aria-roledescription", "draggable");

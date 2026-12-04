@@ -71,7 +71,7 @@ export const faq = [
   },
   {
     q: "Can I drag tasks between columns?",
-    a: "Yes. Drag a card to another column, or use its arrow buttons, which also work from the keyboard and with screen readers.",
+    a: "Yes, that is how cards move. Drag a card to another column with a mouse or a finger (press and hold briefly on touch screens, so scrolling still works). From the keyboard, focus a card's grip, press Space, use the left and right arrow keys to pick a column, then Space to drop. Screen readers announce each step.",
   },
   {
     q: "Can I share a sprint with my team?",

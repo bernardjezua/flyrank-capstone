@@ -17,7 +17,7 @@ import {
   type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, GripVertical, Plus, Trash2 } from "lucide-react";
+import { GripVertical, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
   useState,
@@ -34,6 +34,7 @@ import { SprintSidebar } from "@/components/sprints/sprint-sidebar";
 import { COLUMN_TOP, StatusDot } from "@/components/status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
+import { SpriteFx } from "@/components/ui/sprite-fx";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -41,7 +42,6 @@ import { WorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import {
   actions,
-  nextStatus,
   STATUS_LABEL,
   STATUSES,
   taskFormSchema,
@@ -138,6 +138,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
   const [announcement, setAnnouncement] = useState("");
   const [toDelete, setToDelete] = useState<Task | null>(null);
   const [dragging, setDragging] = useState<Task | null>(null);
+  const [puffs, setPuffs] = useState<Puff[]>([]);
 
   // A small movement threshold keeps clicks on the card's buttons working. Touch needs
   // a short press, so a swipe to scroll the columns still scrolls.
@@ -170,11 +171,19 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
     setAnnouncement(`Deleted “${task.title}”`);
   }
 
+  /** A pixel puff at a point on screen. Decorative, and skipped when motion is reduced. */
+  function puff(x: number, y: number, kind: Puff["kind"]) {
+    setPuffs((all) => [...all, { id: crypto.randomUUID(), x, y, kind }]);
+  }
+
   function onDragEnd({ active, over }: DragEndEvent) {
     setDragging(null);
     const task = tasks.find((t) => t.id === active.id);
     const status = STATUSES.find((s) => s === over?.id);
-    if (task && status && status !== task.status) move(task, status);
+    if (!task || !status || status === task.status) return;
+    move(task, status);
+    const rect = active.rect.current.translated;
+    if (rect) puff(rect.left + rect.width / 2, rect.top + rect.height / 2, status === "done" ? "burst" : "poof");
   }
 
   return (
@@ -261,7 +270,6 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
                   <TaskCard
                     key={task.id}
                     task={task}
-                    onMove={move}
                     onDelete={setToDelete}
                     isDragging={dragging?.id === task.id}
                   />
@@ -286,9 +294,24 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
         description={`“${toDelete?.title ?? ""}” will be removed from the board. This can't be undone.`}
         confirmLabel="Delete task"
         onConfirm={() => {
-          if (toDelete) remove(toDelete);
+          if (!toDelete) return;
+          const card = document.querySelector(`[data-task-id="${CSS.escape(toDelete.id)}"]`);
+          const rect = card?.getBoundingClientRect();
+          remove(toDelete);
+          if (rect) puff(rect.left + rect.width / 2, rect.top + rect.height / 2, "poof");
         }}
       />
+
+      {puffs.map((p) => (
+        <SpriteFx
+          key={p.id}
+          name={p.kind}
+          className="fixed z-[60] -translate-x-1/2 -translate-y-[54px]"
+          // Placed at the point's centre: fixed + translate, so scrolling cannot move it mid-play.
+          style={{ left: p.x, top: p.y }}
+          onDone={() => setPuffs((all) => all.filter((a) => a.id !== p.id))}
+        />
+      ))}
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
@@ -296,6 +319,8 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
     </div>
   );
 }
+
+type Puff = { id: string; x: number; y: number; kind: "poof" | "burst" };
 
 function Column({
   status,
@@ -339,21 +364,18 @@ function Column({
 
 function TaskCard({
   task,
-  onMove,
   onDelete,
   isDragging,
 }: {
   task: Task;
-  onMove: (task: Task, status: Status) => void;
   onDelete: (task: Task) => void;
   isDragging: boolean;
 }) {
   const { attributes, listeners, setNodeRef } = useDraggable({ id: task.id });
-  const prev = nextStatus(task.status, -1);
-  const next = nextStatus(task.status, 1);
   return (
     <li
       ref={setNodeRef}
+      data-task-id={task.id}
       // Mouse and touch can pick the card up from anywhere on it.
       onMouseDown={listeners?.onMouseDown as MouseEventHandler | undefined}
       onTouchStart={listeners?.onTouchStart as TouchEventHandler | undefined}
@@ -362,7 +384,8 @@ function TaskCard({
         isDragging && "opacity-40",
       )}
     >
-      {/* The keyboard way to drag: Space to pick up, arrows to change column, Space to drop. */}
+      {/* Dragging is the only way to move a card. Mouse and touch grab the whole card; this
+          grip is the keyboard way: Space to pick up, Left/Right to change column, Space to drop. */}
       <button
         type="button"
         {...attributes}
@@ -386,28 +409,6 @@ function TaskCard({
       </Button>
 
       <p className="pr-6 text-sm break-words">{task.title}</p>
-      <div className="flex items-center gap-1">
-        <Button
-          type="button"
-          variant="secondary"
-          size="icon-sm"
-          disabled={!prev}
-          onClick={() => prev && onMove(task, prev)}
-          aria-label={prev ? `Move “${task.title}” to ${STATUS_LABEL[prev]}` : "Already first column"}
-        >
-          <ArrowLeft aria-hidden />
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          size="icon-sm"
-          disabled={!next}
-          onClick={() => next && onMove(task, next)}
-          aria-label={next ? `Move “${task.title}” to ${STATUS_LABEL[next]}` : "Already last column"}
-        >
-          <ArrowRight aria-hidden />
-        </Button>
-      </div>
     </li>
   );
 }
