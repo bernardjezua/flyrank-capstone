@@ -5,6 +5,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { StatefulButton, useRunStatus } from "@/components/ui/stateful-button";
 
 /*
  * Modals. Base UI supplies the behavior: focus moves in, is trapped, returns to
@@ -68,9 +69,11 @@ export function ConfirmDialog({
   title: string;
   description: string;
   confirmLabel: string;
-  onConfirm: () => void | Promise<void>;
+  /** May be async. Returning `false` (or throwing) keeps the dialog open and offers a retry. */
+  onConfirm: () => void | boolean | Promise<void | boolean>;
   busy?: boolean;
 }) {
+  const { status, run } = useRunStatus();
   const cancelRef = useRef<HTMLButtonElement>(null);
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -88,17 +91,15 @@ export function ConfirmDialog({
             >
               Cancel
             </AlertDialog.Close>
-            <Button
-              type="button"
+            <StatefulButton
               variant="destructive"
+              status={status}
               disabled={busy}
+              labels={{ idle: confirmLabel, loading: "Working…", success: "Done", error: "Try again" }}
               onClick={async () => {
-                await onConfirm();
-                onOpenChange(false);
+                if (await run(async () => onConfirm())) onOpenChange(false);
               }}
-            >
-              {confirmLabel}
-            </Button>
+            />
           </div>
         </AlertDialog.Popup>
       </AlertDialog.Portal>
