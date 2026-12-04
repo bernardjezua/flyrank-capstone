@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { HeaderAuth } from "@/components/auth/header-auth";
 import { navLinks } from "@/components/site-nav";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const MENU_ID = "mobile-menu";
@@ -96,14 +96,8 @@ export function MobileNav() {
                   </li>
                 );
               })}
-              <li className="pt-2">
-                <Link
-                  href="/chat"
-                  onClick={close}
-                  className={cn(buttonVariants({ variant: "highlight" }), "w-full")}
-                >
-                  Try the demo
-                </Link>
+              <li className="flex flex-col gap-2 pt-2">
+                <HeaderAuth stacked onNavigate={close} />
               </li>
             </ul>
           </nav>

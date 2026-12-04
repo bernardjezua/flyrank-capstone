@@ -40,7 +40,7 @@ export const reasons = [
   },
   {
     title: "Your data stays with you",
-    text: "There is no account to create. Sprints and tasks are saved in your browser.",
+    text: "Try it with no account. Sign in with an email link and your sprints are saved to you, on every device.",
   },
   {
     title: "An assistant when you want one",
@@ -51,15 +51,15 @@ export const reasons = [
 export const faq = [
   {
     q: "Is Sprintwise free to use?",
-    a: "Yes. Every screen works without an account or a payment, including the sprint assistant demo.",
+    a: "Yes. Every screen works without an account or a payment. The sprint assistant gives you 5 free messages to try; after that you sign in with an email link, which is also free.",
   },
   {
     q: "Where is my data stored?",
-    a: "In your browser, using local storage. The only things that leave it are the messages you type to the assistant and, unless you switch it off in Settings, a short summary of your sprints and tasks so the assistant can give specific advice. Clearing site data erases your sprints, and Settings has a reset button that restores the example sprint.",
+    a: "Without an account, in your browser (local storage). When you sign in, your sprints and tasks are saved to your account in a database that only you can read, so they follow you across devices. Either way, the only things that go to the assistant are the messages you type to the assistant and, unless you switch it off in Settings, a short summary of your sprints and tasks so the assistant can give specific advice. Settings has a reset button that restores the example sprint, and you can delete your account and everything in it at any time.",
   },
   {
     q: "Can I use it on my phone?",
-    a: "Yes. The layout is built from 360 pixels up. Your data lives in one browser on one device, so a sprint planned on your laptop will not appear on your phone.",
+    a: "Yes. The layout is built from 360 pixels up. Sign in on both and the sprint you plan on your laptop appears on your phone.",
   },
   {
     q: "What powers the sprint assistant?",
@@ -71,10 +71,10 @@ export const faq = [
   },
   {
     q: "Can I drag tasks between columns?",
-    a: "Not yet. Each card has arrow buttons that move it one column left or right, and they work from the keyboard and with screen readers.",
+    a: "Yes. Drag a card to another column, or use its arrow buttons, which also work from the keyboard and with screen readers.",
   },
   {
     q: "Can I share a sprint with my team?",
-    a: "Not today. Sprintwise is a personal tool, so a sprint lives in your own browser. Sharing would need accounts and a database, which is on the list for later.",
+    a: "Not today. Sprintwise is a personal tool, so a sprint belongs to your account alone. Sharing is on the list for later.",
   },
 ] as const;

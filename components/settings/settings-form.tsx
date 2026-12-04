@@ -4,9 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { Container } from "@/components/container";
 import { Loading } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import {
   actions,
   settingsFormSchema,
@@ -42,6 +44,7 @@ function Settings({
   sprintCount: number;
   coachContext: boolean;
 }) {
+  const auth = useAuth();
   const [announcement, setAnnouncement] = useState("");
   const [confirming, setConfirming] = useState(false);
 
@@ -113,38 +116,28 @@ function Settings({
           Your data
         </h2>
         <p className="text-sm text-muted-foreground">
-          Saved in this browser only. {sprintCount}{" "}
+          {auth.status === "member"
+            ? "Saved to your account."
+            : "Saved in this browser only. Sign in to keep it across devices."}{" "}
+          {sprintCount}{" "}
           {sprintCount === 1 ? "sprint" : "sprints"} here.
         </p>
-        {confirming ? (
-          <div className="flex flex-col gap-3">
-            <p role="alert">
-              Erase everything and restore the example sprint?
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={() => {
-                  actions.reset();
-                  setConfirming(false);
-                  setAnnouncement("All data reset to the example sprint");
-                }}
-              >
-                Reset
-              </Button>
-              <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <Button type="button" variant="destructive" onClick={() => setConfirming(true)}>
-              Reset all data
-            </Button>
-          </div>
-        )}
+        <div>
+          <Button type="button" variant="destructive" onClick={() => setConfirming(true)}>
+            Reset all data
+          </Button>
+        </div>
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title="Reset all data?"
+          description={`All ${sprintCount} ${sprintCount === 1 ? "sprint" : "sprints"} and their tasks will be erased and the example sprint restored. This can't be undone.`}
+          confirmLabel="Reset everything"
+          onConfirm={() => {
+            actions.reset();
+            setAnnouncement("All data reset to the example sprint");
+          }}
+        />
       </section>
 
       <p role="status" aria-live="polite" className="sr-only">

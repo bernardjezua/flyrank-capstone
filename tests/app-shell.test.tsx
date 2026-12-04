@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { AuthProvider } from "@/components/auth/auth-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -34,7 +35,12 @@ describe("app shell", () => {
 
   it("folds the links into a compact menu under the header that opens and closes", async () => {
     const user = userEvent.setup();
-    render(<SiteHeader />);
+    // Without a Supabase project the provider settles on demo-only mode: links plus the demo button.
+    render(
+      <AuthProvider>
+        <SiteHeader />
+      </AuthProvider>,
+    );
 
     const toggle = screen.getByRole("button", { name: "Open menu" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");

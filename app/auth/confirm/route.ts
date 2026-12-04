@@ -1,0 +1,36 @@
+import type { EmailOtpType } from "@supabase/supabase-js";
+import { NextResponse, type NextRequest } from "next/server";
+
+import { NEXT_COOKIE, safeNextPath } from "@/lib/auth/next-path";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
+const TYPES: EmailOtpType[] = ["email", "magiclink", "signup"];
+
+/**
+ * Where the magic link in the email lands. It exchanges the one-time token for a
+ * session cookie, then sends the person on. It verifies the token hash directly
+ * (not a PKCE code), so the link also works when opened in a different browser or
+ * on a different device than the one that asked for it.
+ */
+export async function GET(request: NextRequest) {
+  const { searchParams, origin } = request.nextUrl;
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type") as EmailOtpType | null;
+  const next = safeNextPath(
+    searchParams.get("next") ?? request.cookies.get(NEXT_COOKIE)?.value,
+  );
+
+  const fail = () => NextResponse.redirect(new URL("/login?error=link", origin));
+
+  if (!tokenHash || !type || !TYPES.includes(type)) return fail();
+
+  const supabase = await createSupabaseServer();
+  if (!supabase) return fail();
+
+  const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+  if (error) return fail();
+
+  const response = NextResponse.redirect(new URL(next, origin));
+  response.cookies.delete(NEXT_COOKIE);
+  return response;
+}

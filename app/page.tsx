@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 const facts = [
   { value: 5, label: "columns", text: "From backlog to done, all on one board" },
   { value: 1, label: "goal per sprint", text: "A single sentence keeps the week honest" },
-  { value: 0, label: "accounts to create", text: "Open it and start planning" },
+  { value: 5, label: "free assistant messages", text: "Try it first, then sign in with an email" },
 ] as const;
 
 const included = [
@@ -33,7 +33,7 @@ const included = [
   "The five-column board",
   "Day-by-day sprint schedule",
   "The AI sprint assistant",
-  "Saved in your browser, on any device you use",
+  "Saved to your account, on any device you use",
 ] as const;
 
 // Search engines can show these answers directly, so they come from the same data.
@@ -114,7 +114,7 @@ export default function Home() {
                 )}
                 style={heroIn(400).style}
               >
-                {["Works on your phone", "Saved in your browser", "Keyboard friendly"].map((t) => (
+                {["Works on your phone", "Free to try", "Keyboard friendly"].map((t) => (
                   <li key={t} className="flex items-center gap-2">
                     <Check aria-hidden className="size-4 text-highlight" />
                     {t}
@@ -242,8 +242,8 @@ export default function Home() {
                 <HardDrive aria-hidden className="size-7 text-primary" />
                 <h3 className="text-xl">Your data stays with you</h3>
                 <p className="text-muted-foreground">
-                  There is no account to create. Sprints and tasks are saved in
-                  your browser, and the assistant only sees them if you allow it.
+                  Try it with no account. Sign in with an email link and your sprints
+                  are saved to you, and the assistant only sees them if you allow it.
                 </p>
               </div>
             </Reveal>
