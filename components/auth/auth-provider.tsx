@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { X, TriangleAlert } from "lucide-react";
 import {
   createContext,
   useContext,
@@ -117,8 +117,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {syncError && (
         <div
           role="alert"
-          className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-destructive bg-card p-3 text-sm shadow-lg"
+          className="fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-border bg-card p-2 pl-3 text-sm font-medium shadow-lg"
         >
+          <span
+            aria-hidden
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"
+          >
+            <TriangleAlert className="size-4" />
+          </span>
           <p className="flex-1">{syncError}</p>
           <Button
             type="button"
