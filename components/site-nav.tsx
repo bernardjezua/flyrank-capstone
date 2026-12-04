@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { cn } from "@/lib/utils";
 
-export const navLinks = [
+const navLinks = [
   { href: "/board", label: "Board" },
   { href: "/sprints", label: "Sprints" },
   { href: "/chat", label: "Chat" },
@@ -13,11 +14,18 @@ export const navLinks = [
   { href: "/health", label: "Health" },
 ] as const;
 
+/** Members reach Settings from their account button, so it leaves the bar for them. */
+export function useNavLinks() {
+  const member = useAuth().status === "member";
+  return member ? navLinks.filter((l) => l.href !== "/settings") : navLinks;
+}
+
 function NavList({ pathname }: { pathname: string | null }) {
+  const links = useNavLinks();
   return (
     <nav aria-label="Main">
       <ul className="flex flex-wrap items-center gap-0.5 sm:gap-1">
-        {navLinks.map(({ href, label }) => {
+        {links.map(({ href, label }) => {
           const current =
             pathname === href || !!pathname?.startsWith(`${href}/`);
           return (

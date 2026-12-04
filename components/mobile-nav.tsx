@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { HeaderAuth } from "@/components/auth/header-auth";
-import { navLinks } from "@/components/site-nav";
+import { useNavLinks } from "@/components/site-nav";
 import { cn } from "@/lib/utils";
 
 const MENU_ID = "mobile-menu";
@@ -20,6 +20,7 @@ const MENU_ID = "mobile-menu";
  */
 export function MobileNav() {
   const pathname = usePathname();
+  const links = useNavLinks();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn !== null && openOn === pathname;
 
@@ -76,7 +77,7 @@ export function MobileNav() {
             className="absolute inset-x-0 top-full z-40 border-b border-hairline bg-card shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-200"
           >
             <ul className="flex flex-col gap-1 p-3 text-center">
-              {navLinks.map(({ href, label }) => {
+              {links.map(({ href, label }) => {
                 const current = pathname === href || pathname.startsWith(`${href}/`);
                 return (
                   <li key={href}>
