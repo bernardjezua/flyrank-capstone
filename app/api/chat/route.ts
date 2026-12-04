@@ -22,6 +22,9 @@ import { parseSabotage, sabotageResponse } from "@/lib/chat-sabotage";
 import { sanitizeCoachContext } from "@/lib/coach-context";
 import { getServerEnv } from "@/lib/env";
 import { checkRateLimit, clientId } from "@/lib/rate-limit";
+import { isAuthEnabled } from "@/lib/supabase/env";
+import { getServerUser } from "@/lib/supabase/server";
+import { consumeTrial } from "@/lib/trial-server";
 import { snapshotSchema } from "@/lib/sprint-health";
 
 // Seconds. Long enough for a full reply, short enough to cap runaway cost.
@@ -63,6 +66,20 @@ export async function POST(req: Request) {
       },
       { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
     );
+  }
+
+  // Members chat freely (still rate limited). Visitors get a small free trial,
+  // counted on the server so clearing storage or calling the API directly does not help.
+  if (isAuthEnabled() && !(await getServerUser())) {
+    const trial = await consumeTrial(req);
+    if (!trial.ok) {
+      return trial.reason === "exhausted"
+        ? Response.json(
+            { error: "Your free trial is over. Sign in to keep chatting.", code: "trial_exhausted" },
+            { status: 401 },
+          )
+        : jsonError("The assistant is unavailable right now. Try again in a moment.", 503);
+    }
   }
 
   // Validate everything that crosses the boundary: shape first, then limits.

@@ -17,11 +17,13 @@ import { ChatErrorNotice } from "@/components/chat/chat-error-notice";
 import { Markdown } from "@/components/chat/markdown";
 import { SprintHealthCard } from "@/components/chat/sprint-health-card";
 import { ToolBoundary } from "@/components/chat/tool-boundary";
+import { TrialGate, TrialModal } from "@/components/chat/trial-gate";
+import { useTrial } from "@/components/chat/use-trial";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/wordmark";
 import { textOfMessage as textOf } from "@/lib/chat-history";
 import type { ChatMessage } from "@/lib/chat-tools";
-import { describeChatError } from "@/lib/chat-errors";
+import { describeChatError, isTrialOver } from "@/lib/chat-errors";
 import { buildCoachContext } from "@/lib/coach-context";
 import { toIso } from "@/lib/dates";
 import { getSprintwiseState, useSprintwise } from "@/lib/sprintwise";
@@ -136,6 +138,14 @@ export function Chat({
 
   const busy = status === "submitted" || status === "streaming";
   const online = useOnline();
+
+  // Visitors get a few free messages, counted by the server. When they run out the
+  // composer is replaced by a sign-in prompt, and a modal says so once.
+  const trial = useTrial(busy);
+  const [modalDismissed, setModalDismissed] = useState(false);
+  const trialOver =
+    (trial?.enabled === true && !trial.signedIn && trial.remaining <= 0) ||
+    (!!error && isTrialOver(error));
   const retryingRef = useRef(false);
   const [slowKey, setSlowKey] = useState("");
   const data = useSprintwise();
@@ -213,7 +223,7 @@ export function Chat({
 
   function send(text: string) {
     const trimmed = text.trim();
-    if (!trimmed || busy) return;
+    if (!trimmed || busy || trialOver) return;
     interactedRef.current = true;
     setStopped(false);
     clearError();
@@ -262,7 +272,8 @@ export function Chat({
         : null;
 
   let announcement = "";
-  if (error) announcement = describeChatError(error, { online, partial: false }).title;
+  if (trialOver) announcement = "Your free messages are used up. Sign in to continue.";
+  else if (error) announcement = describeChatError(error, { online, partial: false }).title;
   else if (slow) announcement = "Still working. This is taking longer than usual.";
   else if (status === "submitted") announcement = "The assistant is thinking.";
   else if (busy && toolState === "running") announcement = "Checking your sprint.";
@@ -384,7 +395,7 @@ export function Chat({
                 Stopped. Edit your question or send a new one
               </p>
             )}
-            {error && (
+            {error && !isTrialOver(error) && (
               <ChatErrorNotice
                 info={describeChatError(error, { online, partial: !!last && last.role === "assistant" && hasContent(last) })}
                 retrying={busy}
@@ -419,7 +430,15 @@ export function Chat({
         {announcement}
       </p>
 
+      <TrialModal
+        open={trialOver && messages.length > 0 && !modalDismissed}
+        onOpenChange={(open) => !open && setModalDismissed(true)}
+      />
+
       <div className="px-4 pb-3 sm:px-6">
+        {trialOver ? (
+          <TrialGate />
+        ) : (
         <form
           onSubmit={handleSubmit}
           className="mx-auto flex w-full max-w-5xl items-end gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-md transition-colors hover:border-foreground/50"
@@ -454,7 +473,19 @@ export function Chat({
             </Button>
           )}
         </form>
+        )}
         <p className="mx-auto mt-1.5 max-w-5xl text-center text-xs text-muted-foreground">
+          {trial?.enabled && !trial.signedIn && trial.remaining > 0 && (
+            <>
+              <strong className="font-semibold text-foreground">
+                {trial.remaining} of {trial.limit} free messages left.
+              </strong>{" "}
+              <Link href="/login?next=/chat" className="underline underline-offset-2">
+                Sign in
+              </Link>{" "}
+              for unlimited chat. ·{" "}
+            </>
+          )}
           {sharing ? (
             <>
               Using your sprint data.{" "}
