@@ -10,7 +10,17 @@ Capstone project for the FlyRank AI-assisted development track. Mobile-first (36
 | --- | --- | --- |
 | ![Board with the Backlog and To do columns, task form and progress bar](docs/screenshots/board-mobile.png) | ![Assistant empty state with four starter prompts](docs/screenshots/chat-mobile.png) | ![Sprint list and details](docs/screenshots/sprints-mobile.png) |
 
-![Board on desktop](docs/screenshots/board-desktop.png)
+| Board (desktop) | Assistant with a health card (desktop) |
+| --- | --- |
+| ![Board with five columns, the new task form and a sprint sidebar](docs/screenshots/board-desktop.png) | ![A reply that starts with the sprint health card: score, status bar, still-open tasks](docs/screenshots/chat-desktop.png) |
+
+| Sprint details and editing | Health check |
+| --- | --- |
+| ![Sprint details: schedule, tasks by column, edit and delete](docs/screenshots/sprint-details-desktop.png) | ![Health page showing a live GitHub API response](docs/screenshots/health-desktop.png) |
+
+| Profile and account (signed in) | Preferences |
+| --- | --- |
+| ![Profile form with photo, names, gender, birthdate and read-only email; the navbar shows the account button and no Settings link](docs/screenshots/profile-desktop.png) | ![Default sprint length, the assistant sharing switch and reset](docs/screenshots/preferences-desktop.png) |
 
 ## What it does
 
