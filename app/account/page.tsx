@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { AccountPanel } from "@/components/auth/account-panel";
 import { PageHeader } from "@/components/page-header";
+import { SettingsTabs } from "@/components/settings/settings-tabs";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 export default function AccountPage() {
   return (
     <>
-      <PageHeader title="Account" description="Sign out or delete your account" />
+      <PageHeader title="Settings" description="Your profile, sign-in and account" />
+      <SettingsTabs current="profile" />
       <AccountPanel />
     </>
   );

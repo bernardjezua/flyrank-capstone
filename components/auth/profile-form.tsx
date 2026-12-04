@@ -95,6 +95,7 @@ export function ProfileForm({
       <AvatarEditor />
 
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" error={errors.fullName?.message}>
           {(control) => (
             <Input
@@ -127,6 +128,7 @@ export function ProfileForm({
             />
           )}
         </Field>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Controller
