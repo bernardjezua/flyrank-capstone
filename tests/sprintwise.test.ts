@@ -12,6 +12,7 @@ import {
 } from "@/lib/dates";
 import {
   nextStatus,
+  placeTask,
   seedState,
   sprintFormSchema,
   sprintProgress,
@@ -51,6 +52,35 @@ describe("dates", () => {
     expect(phaseOf("2026-11-30", 5, "2026-11-29")).toBe("upcoming");
     expect(phaseOf("2026-11-30", 5, "2026-12-04")).toBe("active");
     expect(phaseOf("2026-11-30", 5, "2026-12-05")).toBe("finished");
+  });
+});
+
+describe("placing a task", () => {
+  const t = (id: string, status: "todo" | "done" = "todo", sprintId = "s1") => ({ id, sprintId, title: id, status });
+  const ids = (tasks: { id: string }[]) => tasks.map((x) => x.id);
+  const list = [t("a"), t("b"), t("c"), t("d", "done")];
+
+  it("reorders inside a column, before the chosen card", () => {
+    expect(ids(placeTask(list, "c", "todo", "a"))).toEqual(["c", "a", "b", "d"]);
+    expect(ids(placeTask(list, "a", "todo", "c"))).toEqual(["b", "a", "c", "d"]);
+  });
+
+  it("puts a card last in its column when no card is named", () => {
+    expect(ids(placeTask(list, "a", "todo", null))).toEqual(["b", "c", "a", "d"]);
+  });
+
+  it("moves across columns to an exact spot, or to the end of the target", () => {
+    const moved = placeTask(list, "a", "done", null);
+    expect(ids(moved)).toEqual(["b", "c", "d", "a"]);
+    expect(moved.find((x) => x.id === "a")?.status).toBe("done");
+    expect(ids(placeTask(list, "a", "done", "d"))).toEqual(["b", "c", "a", "d"]);
+  });
+
+  it("lands in an empty column at the end, and ignores unknown ids", () => {
+    expect(ids(placeTask([t("a"), t("b")], "a", "done", null))).toEqual(["b", "a"]);
+    expect(placeTask(list, "zzz", "todo", null)).toBe(list);
+    expect(placeTask(list, "a", "todo", "zzz")).toBe(list);
+    expect(placeTask(list, "a", "todo", "a")).toBe(list);
   });
 });
 

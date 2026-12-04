@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 
 import { toIso } from "@/lib/dates";
 import {
+  placeTask,
   seedState,
   type Sprint,
   type SprintFormValues,
@@ -146,8 +147,9 @@ const sprintRow = (x: Sprint) => ({
   start_date: x.start,
   days: x.days,
 });
-const taskRow = (t: Task) => ({
+const taskRow = (t: Task, position: number) => ({
   id: t.id,
+  position,
   sprint_id: t.sprintId,
   title: t.title,
   status: t.status,
@@ -169,7 +171,11 @@ async function fetchRemote(r: Remote): Promise<State | null> {
       .select("id,name,goal,start_date,days")
       .order("start_date")
       .order("created_at"),
-    r.client.from("tasks").select("id,sprint_id,title,status").order("created_at"),
+    r.client
+      .from("tasks")
+      .select("id,sprint_id,title,status")
+      .order("position")
+      .order("created_at"),
     r.client
       .from("user_settings")
       .select("sprint_days,coach_context,active_sprint_id")
@@ -211,7 +217,7 @@ async function writeAll(r: Remote, s: State) {
     if (error) throw new Error(error.message);
   }
   if (s.tasks.length) {
-    const { error } = await r.client.from("tasks").insert(s.tasks.map(taskRow));
+    const { error } = await r.client.from("tasks").insert(s.tasks.map((t, i) => taskRow(t, i)));
     if (error) throw new Error(error.message);
   }
   const { error } = await saveSettings(r, s);
@@ -319,13 +325,21 @@ export const actions = {
     const s = current();
     const task: Task = { id: id(), sprintId, title: values.title, status: values.status };
     commit({ ...s, tasks: [...s.tasks, task] });
-    push((r) => r.client.from("tasks").insert(taskRow(task)));
+    push((r) => r.client.from("tasks").insert(taskRow(task, s.tasks.length)));
   },
 
-  moveTask(taskId: string, status: Status) {
+  /** Moves a task to a column, just before `beforeId` (or last when null). Reorders in place too. */
+  moveTask(taskId: string, status: Status, beforeId: string | null = null) {
     const s = current();
-    commit({ ...s, tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, status } : t)) });
-    push((r) => r.client.from("tasks").update({ status }).eq("id", taskId));
+    const tasks = placeTask(s.tasks, taskId, status, beforeId);
+    if (tasks === s.tasks) return;
+    commit({ ...s, tasks });
+    // Positions are list indexes; only the rows whose index or column changed are written.
+    const before = new Map(s.tasks.map((t, i) => [t.id, { i, status: t.status }]));
+    const changed = tasks.flatMap((t, i) =>
+      before.get(t.id)?.i === i && before.get(t.id)?.status === t.status ? [] : [taskRow(t, i)],
+    );
+    if (changed.length) push((r) => r.client.from("tasks").upsert(changed));
   },
 
   deleteTask(taskId: string) {

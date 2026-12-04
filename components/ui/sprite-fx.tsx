@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { cn } from "cn";
 
@@ -10,9 +10,7 @@ import { cn } from "cn";
  * come from the `meta.pixelfx` block of the JSON that pixelfx writes next to it.
  */
 export const SPRITES = {
-  slime: { src: "/sprites/slime.png", frames: 27, fps: 15, columns: 5, width: 112, height: 88, loop: true },
-  poof: { src: "/sprites/poof.png", frames: 39, fps: 24, columns: 6, width: 112, height: 92, loop: false },
-  burst: { src: "/sprites/collect-burst.png", frames: 33, fps: 24, columns: 6, width: 112, height: 108, loop: false },
+  slime: { src: "/sprites/slime.png", frames: 27, fps: 15, columns: 5, width: 112, height: 88 },
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;
@@ -35,43 +33,26 @@ type SpriteFxProps = {
   /** Integer scale, so pixels stay crisp. */
   scale?: number;
   className?: string;
-  style?: CSSProperties;
-  /** One-shot sheets call this after the last frame (never called for the looping slime). */
-  onDone?: () => void;
-  /** Frame to show when motion is reduced (or before the first tick). */
+  /** Frame to hold when motion is reduced (and before the first tick). */
   stillFrame?: number;
 };
 
 /**
- * Plays a pixelfx sheet by stepping `background-position`: no canvas, no runtime library. It is
- * decorative (`aria-hidden`). With reduced motion a looping sprite holds one still frame and a
- * one-shot effect is skipped entirely.
+ * Loops a pixelfx sheet by stepping `background-position`: no canvas, no runtime library. It is
+ * decorative (`aria-hidden`) and holds one still frame when motion is reduced.
  */
-export function SpriteFx({ name, scale = 1, className, style, onDone, stillFrame = 0 }: SpriteFxProps) {
+export function SpriteFx({ name, scale = 1, className, stillFrame = 0 }: SpriteFxProps) {
   const sheet = SPRITES[name];
   const reduced = usePrefersReducedMotion();
   const [frame, setFrame] = useState(stillFrame);
-  const done = useRef(onDone);
-  useEffect(() => {
-    done.current = onDone;
-  });
 
   useEffect(() => {
-    if (reduced) {
-      // Nothing to animate, but a caller waiting on a one-shot must still be released.
-      if (!sheet.loop) done.current?.();
-      return;
-    }
+    if (reduced) return;
     const start = performance.now();
     let raf = 0;
     let last = -1;
     const tick = (now: number) => {
-      const index = Math.floor(((now - start) / 1000) * sheet.fps);
-      if (!sheet.loop && index >= sheet.frames) {
-        done.current?.();
-        return;
-      }
-      const next = sheet.loop ? index % sheet.frames : index;
+      const next = Math.floor(((now - start) / 1000) * sheet.fps) % sheet.frames;
       if (next !== last) {
         last = next;
         setFrame(next);
@@ -82,8 +63,6 @@ export function SpriteFx({ name, scale = 1, className, style, onDone, stillFrame
     return () => cancelAnimationFrame(raf);
   }, [reduced, sheet]);
 
-  if (reduced && !sheet.loop) return null;
-
   const shown = reduced ? stillFrame : frame;
   const col = shown % sheet.columns;
   const row = Math.floor(shown / sheet.columns);
@@ -92,7 +71,6 @@ export function SpriteFx({ name, scale = 1, className, style, onDone, stillFrame
       aria-hidden="true"
       className={cn("pointer-events-none inline-block shrink-0", className)}
       style={{
-        ...style,
         width: sheet.width * scale,
         height: sheet.height * scale,
         backgroundImage: `url(${sheet.src})`,

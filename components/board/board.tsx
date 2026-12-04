@@ -13,8 +13,11 @@ import {
   useSensor,
   useSensors,
   type CollisionDetection,
+  type ClientRect,
   type DragEndEvent,
+  type DragMoveEvent,
   type KeyboardCoordinateGetter,
+  type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { GripVertical, Plus, Trash2 } from "lucide-react";
@@ -34,7 +37,6 @@ import { SprintSidebar } from "@/components/sprints/sprint-sidebar";
 import { COLUMN_TOP, StatusDot } from "@/components/status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { SpriteFx } from "@/components/ui/sprite-fx";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -42,6 +44,7 @@ import { WorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import {
   actions,
+  placeTask,
   STATUS_LABEL,
   STATUSES,
   taskFormSchema,
@@ -55,17 +58,57 @@ import { cn } from "@/lib/utils";
 
 const STATUS_OPTIONS = STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }));
 
-// The pointer's position decides the column when there is one. Keyboard drags have
-// no pointer, so they fall back to the column the card overlaps most.
-const detectColumn: CollisionDetection = (args) => {
+const isColumn = (id: UniqueIdentifier) => STATUSES.includes(id as Status);
+
+// Cards and columns are both drop targets. A card under the pointer wins (that is how you pick
+// a spot in a column); otherwise it is the column itself, which means "last". Keyboard drags
+// have no pointer, so they use the shapes that overlap most.
+const detectDrop: CollisionDetection = (args) => {
   const hits = pointerWithin(args);
-  return hits.length ? hits : rectIntersection(args);
+  const pool = hits.length ? hits : rectIntersection(args);
+  const card = pool.find((c) => !isColumn(c.id));
+  return card ? [card] : pool.filter((c) => isColumn(c.id));
 };
 
-// With the keyboard, Left and Right carry the card to the neighbouring column.
+/** Where a drop would land: the column, the card to go before (null = last), and the marker. */
+type DropSpot = { status: Status; beforeId: string | null; mark: { id: string; after: boolean } | null };
+
+function resolveDrop(
+  tasks: Task[],
+  activeId: string,
+  overId: UniqueIdentifier | undefined,
+  overRect: ClientRect | undefined,
+  activeRect: { top: number; height: number } | null | undefined,
+): DropSpot | null {
+  if (overId === undefined) return null;
+  if (isColumn(overId)) return { status: overId as Status, beforeId: null, mark: null };
+  if (overId === activeId) return null;
+  const target = tasks.find((t) => t.id === overId);
+  if (!target || !overRect || !activeRect) return null;
+  // The lower half of a card means "after it".
+  const after = activeRect.top + activeRect.height / 2 > overRect.top + overRect.height / 2;
+  const next = after
+    ? tasks.find(
+        (t, i) =>
+          i > tasks.indexOf(target) &&
+          t.id !== activeId &&
+          t.sprintId === target.sprintId &&
+          t.status === target.status,
+      )
+    : target;
+  return {
+    status: target.status,
+    beforeId: next?.id ?? null,
+    mark: { id: target.id, after },
+  };
+}
+
+// With the keyboard, Left and Right carry the card to the neighbouring column; Up and Down
+// step it past the card above or below it in its column.
 const moveBetweenColumns: KeyboardCoordinateGetter = (event, { context }) => {
   const { droppableRects, collisionRect } = context;
-  if (!collisionRect || (event.code !== "ArrowLeft" && event.code !== "ArrowRight")) {
+  const vertical = event.code === "ArrowUp" || event.code === "ArrowDown";
+  if (!collisionRect || (!vertical && event.code !== "ArrowLeft" && event.code !== "ArrowRight")) {
     return undefined;
   }
   event.preventDefault();
@@ -74,6 +117,31 @@ const moveBetweenColumns: KeyboardCoordinateGetter = (event, { context }) => {
     const r = droppableRects.get(s);
     return r && centre >= r.left && centre <= r.left + r.width;
   });
+
+  if (vertical) {
+    const column = droppableRects.get(STATUSES[here]);
+    if (!column) return undefined;
+    const cards = [...droppableRects.entries()]
+      .filter(([id, r]) => !isColumn(id) && r.left >= column.left - 1 && r.left < column.left + column.width)
+      .map(([, r]) => r)
+      .sort((a, b) => a.top - b.top);
+    const mid = collisionRect.top + collisionRect.height / 2;
+    let current = -1;
+    let best = Infinity;
+    cards.forEach((r, i) => {
+      const d = Math.abs(r.top + r.height / 2 - mid);
+      if (d < best) {
+        best = d;
+        current = i;
+      }
+    });
+    const target = cards[current + (event.code === "ArrowDown" ? 1 : -1)];
+    if (!target) return undefined;
+    // Aim the card's middle at the target's lower or upper quarter: after it, or before it.
+    const aim = target.top + target.height * (event.code === "ArrowDown" ? 0.75 : 0.25);
+    return { x: collisionRect.left, y: aim - collisionRect.height / 2 };
+  }
+
   const target = droppableRects.get(STATUSES[here + (event.code === "ArrowRight" ? 1 : -1)]);
   if (!target) return undefined;
   return {
@@ -138,7 +206,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
   const [announcement, setAnnouncement] = useState("");
   const [toDelete, setToDelete] = useState<Task | null>(null);
   const [dragging, setDragging] = useState<Task | null>(null);
-  const [puffs, setPuffs] = useState<Puff[]>([]);
+  const [mark, setMark] = useState<DropSpot["mark"]>(null);
 
   // A small movement threshold keeps clicks on the card's buttons working. Touch needs
   // a short press, so a swipe to scroll the columns still scrolls.
@@ -161,9 +229,19 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
     form.setFocus("title");
   }
 
-  function move(task: Task, status: Status) {
-    actions.moveTask(task.id, status);
-    setAnnouncement(`Moved “${task.title}” to ${STATUS_LABEL[status]}`);
+  function move(task: Task, spot: DropSpot) {
+    const after = placeTask(data.tasks, task.id, spot.status, spot.beforeId);
+    const unchanged = after.every((t, i) => t.id === data.tasks[i].id && t.status === data.tasks[i].status);
+    if (unchanged) return false;
+    actions.moveTask(task.id, spot.status, spot.beforeId);
+    const place = after.filter((t) => t.sprintId === sprint.id && t.status === spot.status);
+    const n = place.findIndex((t) => t.id === task.id) + 1;
+    setAnnouncement(
+      spot.status === task.status
+        ? `Moved “${task.title}” to position ${n} of ${place.length} in ${STATUS_LABEL[spot.status]}`
+        : `Moved “${task.title}” to ${STATUS_LABEL[spot.status]}`,
+    );
+    return true;
   }
 
   function remove(task: Task) {
@@ -171,19 +249,18 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
     setAnnouncement(`Deleted “${task.title}”`);
   }
 
-  /** A pixel puff at a point on screen. Decorative, and skipped when motion is reduced. */
-  function puff(x: number, y: number, kind: Puff["kind"]) {
-    setPuffs((all) => [...all, { id: crypto.randomUUID(), x, y, kind }]);
+  function onDragMove({ active, over }: DragMoveEvent) {
+    const spot = resolveDrop(tasks, String(active.id), over?.id, over?.rect, active.rect.current.translated);
+    setMark(spot?.mark ?? null);
   }
 
   function onDragEnd({ active, over }: DragEndEvent) {
     setDragging(null);
+    setMark(null);
     const task = tasks.find((t) => t.id === active.id);
-    const status = STATUSES.find((s) => s === over?.id);
-    if (!task || !status || status === task.status) return;
-    move(task, status);
-    const rect = active.rect.current.translated;
-    if (rect) puff(rect.left + rect.width / 2, rect.top + rect.height / 2, status === "done" ? "burst" : "poof");
+    const spot =
+      task && resolveDrop(tasks, task.id, over?.id, over?.rect, active.rect.current.translated);
+    if (task && spot) move(task, spot);
   }
 
   return (
@@ -236,20 +313,31 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
 
       <DndContext
         sensors={sensors}
-        collisionDetection={detectColumn}
+        collisionDetection={detectDrop}
         onDragStart={({ active }) => setDragging(tasks.find((t) => t.id === active.id) ?? null)}
+        onDragMove={onDragMove}
         onDragEnd={onDragEnd}
-        onDragCancel={() => setDragging(null)}
+        onDragCancel={() => {
+          setDragging(null);
+          setMark(null);
+        }}
         accessibility={{
           screenReaderInstructions: {
             draggable:
-              "To pick up a task, press Space. Use the left and right arrow keys to choose a column, Space to drop it, or Escape to cancel.",
+              "To pick up a task, press Space. Use the left and right arrow keys to choose a column and the up and down arrow keys to choose its place, Space to drop it, or Escape to cancel.",
           },
           announcements: {
             onDragStart: ({ active }) =>
               `Picked up “${tasks.find((t) => t.id === active.id)?.title}”.`,
-            onDragOver: ({ over }) =>
-              over ? `Over ${STATUS_LABEL[over.id as Status]}.` : undefined,
+            onDragOver: ({ active, over }) => {
+              if (!over) return undefined;
+              if (isColumn(over.id)) return `Over ${STATUS_LABEL[over.id as Status]}.`;
+              const target = tasks.find((t) => t.id === over.id);
+              if (!target) return undefined;
+              return over.id === active.id
+                ? `Over ${STATUS_LABEL[target.status]}.`
+                : `Over “${target.title}” in ${STATUS_LABEL[target.status]}.`;
+            },
             // The status region below announces the move once, after the drop.
             onDragEnd: () => undefined,
             onDragCancel: () => "Move cancelled.",
@@ -272,6 +360,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
                     task={task}
                     onDelete={setToDelete}
                     isDragging={dragging?.id === task.id}
+                    mark={mark?.id === task.id ? (mark.after ? "after" : "before") : null}
                   />
                 ))}
               </Column>
@@ -280,7 +369,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
         </div>
         <DragOverlay>
           {dragging && (
-            <div className="rotate-2 cursor-grabbing rounded-xl border border-border bg-card p-2.5 pl-8 shadow-xl">
+            <div className="cursor-grabbing rounded-xl border border-border bg-card p-2.5 pl-8 shadow-xl">
               <p className="text-sm break-words">{dragging.title}</p>
             </div>
           )}
@@ -295,23 +384,9 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
         confirmLabel="Delete task"
         onConfirm={() => {
           if (!toDelete) return;
-          const card = document.querySelector(`[data-task-id="${CSS.escape(toDelete.id)}"]`);
-          const rect = card?.getBoundingClientRect();
           remove(toDelete);
-          if (rect) puff(rect.left + rect.width / 2, rect.top + rect.height / 2, "poof");
         }}
       />
-
-      {puffs.map((p) => (
-        <SpriteFx
-          key={p.id}
-          name={p.kind}
-          className="fixed z-[60] -translate-x-1/2 -translate-y-[54px]"
-          // Placed at the point's centre: fixed + translate, so scrolling cannot move it mid-play.
-          style={{ left: p.x, top: p.y }}
-          onDone={() => setPuffs((all) => all.filter((a) => a.id !== p.id))}
-        />
-      ))}
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
@@ -319,8 +394,6 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
     </div>
   );
 }
-
-type Puff = { id: string; x: number; y: number; kind: "poof" | "burst" };
 
 function Column({
   status,
@@ -366,16 +439,23 @@ function TaskCard({
   task,
   onDelete,
   isDragging,
+  mark,
 }: {
   task: Task;
   onDelete: (task: Task) => void;
   isDragging: boolean;
+  /** Where the card being dragged would land relative to this one. */
+  mark: "before" | "after" | null;
 }) {
-  const { attributes, listeners, setNodeRef } = useDraggable({ id: task.id });
+  const { attributes, listeners, setNodeRef: setDragRef } = useDraggable({ id: task.id });
+  // Each card is also a drop target, which is how a drop picks a place in the column.
+  const { setNodeRef: setDropRef } = useDroppable({ id: task.id });
   return (
     <li
-      ref={setNodeRef}
-      data-task-id={task.id}
+      ref={(node) => {
+        setDragRef(node);
+        setDropRef(node);
+      }}
       // Mouse and touch can pick the card up from anywhere on it.
       onMouseDown={listeners?.onMouseDown as MouseEventHandler | undefined}
       onTouchStart={listeners?.onTouchStart as TouchEventHandler | undefined}
@@ -409,6 +489,16 @@ function TaskCard({
       </Button>
 
       <p className="pr-6 text-sm break-words">{task.title}</p>
+
+      {mark && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-x-1 h-1 rounded-full bg-ring",
+            mark === "after" ? "-bottom-[6px]" : "-top-[6px]",
+          )}
+        />
+      )}
     </li>
   );
 }
