@@ -13,7 +13,6 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { StatefulButton, useRunStatus } from "@/components/ui/stateful-button";
 import { rememberNextPath, safeNextPath } from "@/lib/auth/next-path";
-import { getSupabaseBrowser } from "@/lib/supabase/client";
 
 export const loginSchema = z.object({
   email: z.email("Enter a valid email address").max(254, "That email is too long"),
@@ -29,19 +28,13 @@ const COPY: Record<AuthMode, { idle: string; sent: string }> = {
   signup: { idle: "Email me a sign-up link", sent: "We sent a link to create your account to" },
 };
 
-type OtpError = { message: string; status?: number; code?: string };
-
-function friendlyError(error: OtpError) {
-  if (error.status === 429 || /rate.?limit/i.test(`${error.code} ${error.message}`)) {
-    return "Too many sign-in emails were requested. Wait a minute and try again.";
-  }
-  return "We couldn't send the link. Check the address and try again.";
-}
-
-/** Signing in never creates an account, so an unknown address gets a pointer to sign up. */
-function isUnknownAccount(error: OtpError) {
-  return error.code === "otp_disabled" || /signups? not allowed/i.test(error.message);
-}
+// What the server's answer means to the person. "unknown" is handled separately (a link to sign up).
+const SEND_ERRORS: Record<string, string> = {
+  limit: "You've asked for 5 links for this email in the last hour. Try again later.",
+  rate: "Too many sign-in emails were requested. Wait a minute and try again.",
+  unavailable: "Sign-in is not set up on this deployment.",
+};
+const SEND_FAILED = "We couldn't send the link. Check the address and try again.";
 
 /**
  * One field, no password: we email a link. Sign in only finds an existing account; sign up
@@ -76,20 +69,24 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   async function send({ email }: LoginValues) {
     setServerError(null);
     setUnknown(false);
-    const supabase = getSupabaseBrowser();
-    if (!supabase) {
-      setServerError("Sign-in is not set up on this deployment.");
-      return false;
-    }
     rememberNextPath(next);
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: mode === "signup" },
-    });
-    if (error) {
-      if (mode === "signin" && isUnknownAccount(error)) setUnknown(true);
-      else setServerError(friendlyError(error));
+    // The server sends the email (and counts it: 5 per address per hour).
+    let res: Response;
+    try {
+      res = await fetch("/api/auth/otp", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, mode }),
+      });
+    } catch {
+      setServerError(SEND_FAILED);
+      return false;
+    }
+    if (!res.ok) {
+      const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+      if (error === "unknown") setUnknown(true);
+      else setServerError((error && SEND_ERRORS[error]) || SEND_FAILED);
       return false;
     }
     setSentTo(email);

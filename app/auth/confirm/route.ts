@@ -10,10 +10,12 @@ const TYPES: EmailOtpType[] = ["email", "magiclink", "signup"];
  * Where the magic link in the email lands. It exchanges the one-time token for a
  * session cookie, then sends the person on. It verifies the token hash directly
  * (not a PKCE code), so the link also works when opened in a different browser or
- * on a different device than the one that asked for it.
+ * on a different device than the one that asked for it. A plain `?code=` link (what Supabase's
+ * default email sends) is also accepted, for the browser that asked for it.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
+  const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
   const next = safeNextPath(
@@ -22,12 +24,15 @@ export async function GET(request: NextRequest) {
 
   const fail = () => NextResponse.redirect(new URL("/login?error=link", origin));
 
-  if (!tokenHash || !type || !TYPES.includes(type)) return fail();
+  const hasHash = !!tokenHash && !!type && TYPES.includes(type);
+  if (!hasHash && !code) return fail();
 
   const supabase = await createSupabaseServer();
   if (!supabase) return fail();
 
-  const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+  const { error } = hasHash
+    ? await supabase.auth.verifyOtp({ type: type!, token_hash: tokenHash! })
+    : await supabase.auth.exchangeCodeForSession(code!);
   if (error) return fail();
 
   // First time here? Ask who they are before anything else. If the profile cannot be read

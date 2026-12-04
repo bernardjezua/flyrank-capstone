@@ -1,21 +1,28 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const signInWithOtp = vi.fn();
+const send = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("next=/chat"),
 }));
-vi.mock("@/lib/supabase/client", () => ({
-  getSupabaseBrowser: () => ({ auth: { signInWithOtp } }),
-}));
 
 import { AuthForm } from "@/components/auth/auth-form";
 
+/** The server answers with JSON; `body` is what it says. */
+function answer(status: number, body: object) {
+  send.mockResolvedValue(new Response(JSON.stringify(body), { status }));
+}
+const lastCall = () => {
+  const [url, init] = send.mock.calls.at(-1)!;
+  return { url, ...JSON.parse(init.body as string) };
+};
+
 describe("auth form", () => {
   beforeEach(() => {
-    signInWithOtp.mockReset();
+    send.mockReset();
+    vi.stubGlobal("fetch", send);
     document.cookie = "sw_next=; max-age=0; path=/";
   });
 
@@ -29,21 +36,18 @@ describe("auth form", () => {
     const field = screen.getByLabelText("Email");
     expect(field).toHaveAttribute("aria-invalid", "true");
     expect(field).toHaveAccessibleDescription("Enter a valid email address");
-    expect(signInWithOtp).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
-  it("sends the magic link, remembers where to go next, and confirms", async () => {
-    signInWithOtp.mockResolvedValue({ error: null });
+  it("asks the server to send the link, remembers where to go next, and confirms", async () => {
+    answer(200, { ok: true });
     const user = userEvent.setup();
     render(<AuthForm mode="signin" />);
 
     await user.type(screen.getByLabelText("Email"), "sam@example.com");
     await user.click(screen.getByRole("button", { name: "Email me a sign-in link" }));
 
-    expect(signInWithOtp).toHaveBeenCalledWith({
-      email: "sam@example.com",
-      options: { shouldCreateUser: false },
-    });
+    expect(lastCall()).toMatchObject({ url: "/api/auth/otp", email: "sam@example.com", mode: "signin" });
     expect(await screen.findByRole("heading", { name: "Check your email" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("sam@example.com");
     expect(document.cookie).toContain("sw_next=%2Fchat");
@@ -52,37 +56,41 @@ describe("auth form", () => {
   });
 
   it("explains a rate-limited send in plain words", async () => {
-    signInWithOtp.mockResolvedValue({ error: { message: "email rate limit exceeded", status: 429 } });
+    answer(429, { error: "rate" });
     const user = userEvent.setup();
     render(<AuthForm mode="signin" />);
 
     await user.type(screen.getByLabelText("Email"), "sam@example.com");
     await user.click(screen.getByRole("button", { name: "Email me a sign-in link" }));
 
-    await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("Too many sign-in emails"),
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Too many sign-in emails");
+  });
+
+  it("says so when this address has used its 5 emails for the hour", async () => {
+    answer(429, { error: "limit" });
+    const user = userEvent.setup();
+    render(<AuthForm mode="signin" />);
+
+    await user.type(screen.getByLabelText("Email"), "sam@example.com");
+    await user.click(screen.getByRole("button", { name: "Email me a sign-in link" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("5 links for this email");
   });
 
   it("sign up creates the account and says so", async () => {
-    signInWithOtp.mockResolvedValue({ error: null });
+    answer(200, { ok: true });
     const user = userEvent.setup();
     render(<AuthForm mode="signup" />);
 
     await user.type(screen.getByLabelText("Email"), "new@example.com");
     await user.click(screen.getByRole("button", { name: "Email me a sign-up link" }));
 
-    expect(signInWithOtp).toHaveBeenCalledWith({
-      email: "new@example.com",
-      options: { shouldCreateUser: true },
-    });
+    expect(lastCall()).toMatchObject({ email: "new@example.com", mode: "signup" });
     expect(await screen.findByRole("status")).toHaveTextContent("create your account");
   });
 
-  it("points an unknown email on sign in to sign up", async () => {
-    signInWithOtp.mockResolvedValue({
-      error: { message: "Signups not allowed for otp", status: 422, code: "otp_disabled" },
-    });
+  it("points an unknown email on sign in to get started", async () => {
+    answer(422, { error: "unknown" });
     const user = userEvent.setup();
     render(<AuthForm mode="signin" />);
 
@@ -95,7 +103,7 @@ describe("auth form", () => {
   });
 
   it("keeps the submit button usable after a failure", async () => {
-    signInWithOtp.mockResolvedValue({ error: { message: "boom", status: 500 } });
+    send.mockRejectedValue(new Error("offline"));
     const user = userEvent.setup();
     render(<AuthForm mode="signin" />);
 

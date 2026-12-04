@@ -38,8 +38,15 @@ const card = "rounded-2xl border border-border bg-card";
 
 // The date is read on the client only: prerendering must not bake in the day it was built.
 const noopSubscribe = () => () => undefined;
-const todayLabel = () =>
-  new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+// "Saturday, 5 December 2026". Built from parts so the comma is always there.
+const todayLabel = () => {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      .formatToParts(new Date())
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.weekday}, ${p.day} ${p.month} ${p.year}`;
+};
 
 /** What a signed-in member sees at "/": where the sprint stands today and what is in flight. */
 export function Dashboard() {
