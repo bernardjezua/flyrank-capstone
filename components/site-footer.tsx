@@ -36,7 +36,7 @@ export function SiteFooter() {
     <footer className="bg-primary text-primary-foreground [--ring:var(--highlight)]">
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
         <div className="flex flex-col items-start gap-4 sm:col-span-2 lg:col-span-1">
-          <Wordmark onDark />
+          <Wordmark />
           <p className="max-w-xs text-primary-foreground/85">
             A personal sprint tracker. Plan the week, move the work, review what
             happened.

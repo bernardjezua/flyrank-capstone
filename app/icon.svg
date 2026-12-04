@@ -1,10 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="56" fill="#2c3a73"/>
-  <g transform="translate(31 31) scale(0.76)">
-    <g transform="translate(18 0) skewX(-7)">
-      <line x1="76" y1="40" x2="76" y2="216" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
-      <path d="M96 54H206L178 100L206 146H96Z" fill="#ffffff" stroke="#ffffff" stroke-width="16" stroke-linejoin="round"/>
-      <circle cx="76" cy="40" r="16" fill="#4cc9f0"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#4338ca"/>
+  <path d="M10 21l5-5-5-5M18 21l5-5-5-5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
