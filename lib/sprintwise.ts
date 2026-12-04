@@ -248,7 +248,7 @@ export async function attachRemote(client: SupabaseClient, userId: string) {
     await load(r);
   } catch (error) {
     console.error("[sprintwise] load failed:", error);
-    syncError = "We couldn't load your saved data. Showing a fresh start.";
+    syncError = "Something went wrong. Try again later.";
     if (remote === r) state = seedState(toIso(new Date()));
   } finally {
     if (remote === r) loading = false;
@@ -299,6 +299,21 @@ export const actions = {
     return sprint.id;
   },
 
+  updateSprint(sprintId: string, values: SprintFormValues) {
+    const s = current();
+    const sprint = s.sprints.find((x) => x.id === sprintId);
+    if (!sprint) return;
+    const updated: Sprint = {
+      ...sprint,
+      name: values.name,
+      goal: values.goal,
+      start: values.start,
+      days: Number(values.days),
+    };
+    commit({ ...s, sprints: s.sprints.map((x) => (x.id === sprintId ? updated : x)) });
+    push((r) => r.client.from("sprints").update(sprintRow(updated)).eq("id", sprintId));
+  },
+
   deleteSprint(sprintId: string) {
     const s = current();
     const sprints = s.sprints.filter((x) => x.id !== sprintId);
@@ -340,6 +355,12 @@ export const actions = {
       before.get(t.id)?.i === i && before.get(t.id)?.status === t.status ? [] : [taskRow(t, i)],
     );
     if (changed.length) push((r) => r.client.from("tasks").upsert(changed));
+  },
+
+  renameTask(taskId: string, title: string) {
+    const s = current();
+    commit({ ...s, tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, title } : t)) });
+    push((r) => r.client.from("tasks").update({ title }).eq("id", taskId));
   },
 
   deleteTask(taskId: string) {

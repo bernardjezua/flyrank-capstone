@@ -71,6 +71,26 @@ describe("board", () => {
     expect(screen.getByText("Deleted “Plan the retro”")).toBeInTheDocument();
   });
 
+  it("renames a task: Save is off until the title changes, and bad titles are refused", async () => {
+    const user = userEvent.setup();
+    render(<Board />);
+    await user.click(screen.getByRole("button", { name: "Edit “Plan the retro”" }));
+
+    const save = await screen.findByRole("button", { name: "Save changes" });
+    expect(save).toBeDisabled();
+
+    const field = screen.getByRole("textbox", { name: "Task" });
+    await user.clear(field);
+    expect(save).toBeEnabled();
+    await user.click(save);
+    expect(field).toHaveAccessibleDescription("Describe the task");
+
+    await user.type(field, "Plan the big retro");
+    await user.click(save);
+    expect(await screen.findByText("Renamed “Plan the retro” to “Plan the big retro”")).toBeInTheDocument();
+    expect(within(column("To do")).getByText("Plan the big retro")).toBeInTheDocument();
+  });
+
   it("gives every card a keyboard drag handle", () => {
     render(<Board />);
     const handle = screen.getByRole("button", { name: "Drag “Plan the retro”" });

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { actions, getSprintwiseState } from "@/lib/sprintwise";
+
 import {
   addDays,
   diffDays,
@@ -125,5 +127,23 @@ describe("form schemas", () => {
     expect(taskFormSchema.safeParse({ title: "", status: "todo" }).success).toBe(false);
     expect(taskFormSchema.safeParse({ title: "Ship it", status: "nowhere" }).success).toBe(false);
     expect(taskFormSchema.safeParse({ title: "Ship it", status: "review" }).success).toBe(true);
+  });
+});
+
+describe("editing the example sprint", () => {
+  it("updates a sprint and renames a task in place", () => {
+    window.localStorage.clear();
+    actions.reset();
+    const before = getSprintwiseState()!;
+    const sprint = before.sprints[0];
+    const task = before.tasks.find((t) => t.sprintId === sprint.id)!;
+
+    actions.updateSprint(sprint.id, { name: "Renamed", goal: "A new goal", start: "2026-12-07", days: "10" });
+    actions.renameTask(task.id, "A better title");
+
+    const after = getSprintwiseState()!;
+    expect(after.sprints[0]).toMatchObject({ name: "Renamed", goal: "A new goal", start: "2026-12-07", days: 10 });
+    expect(after.tasks.find((t) => t.id === task.id)?.title).toBe("A better title");
+    expect(after.tasks).toHaveLength(before.tasks.length);
   });
 });

@@ -20,7 +20,7 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
   useState,
@@ -31,6 +31,7 @@ import {
 } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import { EditTaskDialog } from "@/components/board/edit-task-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { SprintHeader } from "@/components/sprints/sprint-header";
 import { SprintSidebar } from "@/components/sprints/sprint-sidebar";
@@ -205,6 +206,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
   const tasks = data.tasks.filter((t) => t.sprintId === sprint.id);
   const [announcement, setAnnouncement] = useState("");
   const [toDelete, setToDelete] = useState<Task | null>(null);
+  const [toEdit, setToEdit] = useState<Task | null>(null);
   const [dragging, setDragging] = useState<Task | null>(null);
   const [mark, setMark] = useState<DropSpot["mark"]>(null);
 
@@ -359,6 +361,7 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
                     key={task.id}
                     task={task}
                     onDelete={setToDelete}
+                    onEdit={setToEdit}
                     isDragging={dragging?.id === task.id}
                     mark={mark?.id === task.id ? (mark.after ? "after" : "before") : null}
                   />
@@ -375,6 +378,12 @@ function SprintBoard({ data, sprintId }: { data: State; sprintId: string }) {
           )}
         </DragOverlay>
       </DndContext>
+
+      <EditTaskDialog
+        task={toEdit}
+        onClose={() => setToEdit(null)}
+        onRenamed={(task, title) => setAnnouncement(`Renamed “${task.title}” to “${title}”`)}
+      />
 
       <ConfirmDialog
         open={toDelete !== null}
@@ -438,11 +447,13 @@ function Column({
 function TaskCard({
   task,
   onDelete,
+  onEdit,
   isDragging,
   mark,
 }: {
   task: Task;
   onDelete: (task: Task) => void;
+  onEdit: (task: Task) => void;
   isDragging: boolean;
   /** Where the card being dragged would land relative to this one. */
   mark: "before" | "after" | null;
@@ -476,7 +487,18 @@ function TaskCard({
         <GripVertical aria-hidden className="size-4" />
       </button>
 
-      {/* Shown on hover or focus. Touch screens cannot hover, so it is always visible there. */}
+      {/* Shown on hover or focus. Touch screens cannot hover, so they are always visible there. */}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        onClick={() => onEdit(task)}
+        aria-label={`Edit “${task.title}”`}
+        className="absolute top-1 right-9 size-7 text-muted-foreground opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 hover:text-foreground focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+      >
+        <Pencil aria-hidden />
+      </Button>
+
       <Button
         type="button"
         variant="ghost"
@@ -488,7 +510,7 @@ function TaskCard({
         <Trash2 aria-hidden />
       </Button>
 
-      <p className="pr-6 text-sm break-words">{task.title}</p>
+      <p className="pr-14 text-sm break-words">{task.title}</p>
 
       {mark && (
         <span
