@@ -21,6 +21,7 @@ import { createChatTools, userFacingToolError } from "@/lib/chat-tools";
 import { parseSabotage, sabotageResponse } from "@/lib/chat-sabotage";
 import { sanitizeCoachContext } from "@/lib/coach-context";
 import { getServerEnv } from "@/lib/env";
+import { checkRateLimit, clientId } from "@/lib/rate-limit";
 import { snapshotSchema } from "@/lib/sprint-health";
 
 // Seconds. Long enough for a full reply, short enough to cap runaway cost.
@@ -48,6 +49,20 @@ export async function POST(req: Request) {
   // The key is read on the server only. It never reaches the client bundle.
   if (!getServerEnv().GOOGLE_GENERATIVE_AI_API_KEY) {
     return jsonError("The chat is not configured on this deployment.", 503);
+  }
+
+  // Cheap checks before any parsing or model work. Counts only real model calls.
+  const limit = checkRateLimit(clientId(req));
+  if (!limit.ok) {
+    return Response.json(
+      {
+        error:
+          limit.scope === "daily"
+            ? "The assistant has reached its daily limit. Try again tomorrow."
+            : "Too many requests. Wait a moment and retry.",
+      },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
   }
 
   // Validate everything that crosses the boundary: shape first, then limits.

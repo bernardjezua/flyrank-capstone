@@ -37,6 +37,13 @@ export const CHAT_MAX_MESSAGES = 40;
 export const CHAT_MAX_INPUT_CHARS = 4000;
 
 /**
+ * Rate limits (see lib/rate-limit.ts): requests per client per window, and a
+ * total per instance per day, so strangers cannot drain the API quota.
+ */
+export const CHAT_RATE_LIMIT = { max: 10, windowMs: 60_000 };
+export const CHAT_DAILY_BUDGET = 500;
+
+/**
  * System prompt. Keep it short and stable: one place to edit the persona.
  * Replies render as simple markdown (paragraphs, lists, **bold**, `code`,
  * fenced code blocks), so the prompt tells the model to stay within that.
