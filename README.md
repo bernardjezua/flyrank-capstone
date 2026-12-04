@@ -14,7 +14,7 @@ Capstone project for the FlyRank AI-assisted development track. Mobile-first (36
 
 ## What it does
 
-- **Board:** five columns (Backlog, To do, In progress, Review, Done). Drag a card to another column (mouse, touch with a short press, or keyboard: focus the grip, Space to pick up, Left/Right to choose a column, Space to drop) or use its arrow buttons. A delete button appears at the card's top right on hover or focus and asks for confirmation. Every change is announced to screen readers.
+- **Board:** five columns (Backlog, To do, In progress, Review, Done). Drag a card to another column (mouse, touch with a short press, or keyboard: focus the grip, Space to pick up, Left/Right to choose a column, Space to drop). Dragging is the only way to move a card. A delete button appears at the card's top right on hover or focus and asks for confirmation. Every change is announced to screen readers.
 - **Sprints:** create sprints with a name, goal, start date and length; see progress and phase (upcoming, active, finished).
 - **Assistant (`/chat`):** a streaming chat that is briefed with your sprints and tasks. Ask it to review the sprint, plan the next one or run a retro. Asking "am I on track?" makes it call a server-side `sprintHealth` tool, which renders as a score card, not text.
 - **Accounts:** sign in or sign up with a magic link, no password. `/` is the landing page for visitors and a dashboard for signed-in users, at the same URL.
@@ -66,14 +66,15 @@ Without the three Supabase values there is no sign-in and no assistant limit (de
 Do this once per Supabase project (free tier is fine). Keys: Project Settings > API.
 
 1. **Create the tables.** SQL Editor > New query, paste [supabase/migrations/20261204000000_init.sql](supabase/migrations/20261204000000_init.sql), Run. It creates `sprints`, `tasks`, `user_settings` (each with Row Level Security so a user can only touch their own rows) and the `trial_usage` table plus its atomic `consume_trial` function (reachable only with the secret key).
-2. **Set the site URL.** Authentication > URL Configuration: *Site URL* is your deployed URL (`https://sprint-wise.vercel.app`); add `http://localhost:3000` and your Vercel preview pattern (`https://*-<team>.vercel.app/**`) under *Redirect URLs*. The email link is built from the Site URL, so this must be right.
-3. **Install the email.** Authentication > Emails > Templates. Open **Magic link**, set the subject to `Your Sprintwise sign-in link`, and paste [supabase/templates/magic-link.html](supabase/templates/magic-link.html) as the body. Do the same for **Confirm signup**, which new users receive, so signing up and signing in look identical.
-4. **Mind the email limit.** Supabase's built-in mailer is for testing only (a handful of emails per hour). For real use add your own SMTP under Project Settings > Authentication > SMTP (Resend, Postmark, SES). Without it, sign-in will start failing with "too many requests" and the form says so.
-5. **Add the env vars** locally in `.env.local` and on Vercel (Production and Preview), then redeploy.
+2. **Create the profiles.** Run [supabase/migrations/20261205000000_profiles.sql](supabase/migrations/20261205000000_profiles.sql) the same way. It adds `profiles` (full name, preferred name, gender, birthdate; Row Level Security, own row only) and a public `avatars` bucket (2 MB, PNG, JPEG or WebP, each user writes only to their own folder).
+3. **Set the site URL.** Authentication > URL Configuration: *Site URL* is your deployed URL (`https://sprint-wise.vercel.app`); add `http://localhost:3000` and your Vercel preview pattern (`https://*-<team>.vercel.app/**`) under *Redirect URLs*. The email link is built from the Site URL, so this must be right.
+4. **Install the email.** Authentication > Emails > Templates. Open **Magic link**, set the subject to `Your Sprintwise sign-in link`, and paste [supabase/templates/magic-link.html](supabase/templates/magic-link.html) as the body. Do the same for **Confirm signup**, which new users receive, so signing up and signing in look identical.
+5. **Mind the email limit.** Supabase's built-in mailer is for testing only (a handful of emails per hour). For real use add your own SMTP under Project Settings > Authentication > SMTP (Resend, Postmark, SES). Without it, sign-in will start failing with "too many requests" and the form says so.
+6. **Add the env vars** locally in `.env.local` and on Vercel (Production and Preview), then redeploy.
 
 ![The sign-in email: Sprintwise logo, a short message, a navy "Sign in to Sprintwise" button and a plain-link fallback](docs/screenshots/magic-link-email.png)
 
-**How sign-in works.** The form calls `signInWithOtp` with the email. The email's button goes to `/auth/confirm?token_hash=…`, a route that verifies the one-time token and sets the session cookie, then sends the user to where they were going (`sw_next` cookie, validated by [lib/auth/next-path.ts](lib/auth/next-path.ts) so it can never point off-site). It uses the token hash and not a PKCE code, so the link works when opened on a different device from the one that asked. Links work once and expire in an hour.
+**How sign-in works.** `/login` and `/signup` (the header's *Get started*) share one form and one frame. Both call `signInWithOtp` with the email; sign in uses `shouldCreateUser: false`, so an unknown address is told to get started instead of silently creating an account. The email's button goes to `/auth/confirm?token_hash=…`, a route that verifies the one-time token and sets the session cookie, then sends the user to where they were going (`sw_next` cookie, validated by [lib/auth/next-path.ts](lib/auth/next-path.ts) so it can never point off-site). It uses the token hash and not a PKCE code, so the link works when opened on a different device from the one that asked. Links work once and expire in an hour.
 
 **The proxy** ([proxy.ts](proxy.ts); Next 16 renamed middleware to proxy) refreshes the session on each request and routes people:
 
@@ -81,10 +82,15 @@ Do this once per Supabase project (free tier is fine). Keys: Project Settings > 
 | --- | --- | --- |
 | `/` | landing page | the dashboard (a rewrite: same URL) |
 | `/home` | redirect to `/login` | redirect to `/` |
-| `/login` | sign-in form | redirect to `/` |
+| `/login`, `/signup` | the forms | redirect to `/` |
+| `/welcome` | redirect to `/login?next=/welcome` | onboarding: name, how to be called, gender, birthdate |
 | `/account` | redirect to `/login?next=/account` | account page |
 | `/api/account` | `401` | works |
 | `/board`, `/sprints`, `/chat`, `/settings` | open, demo mode (browser storage) | saved to the account |
+
+**Profile and onboarding.** A new member lands on `/welcome` after their first link and fills in a full name, a preferred name, gender (male, female or prefer not to say) and an optional birthdate; email is shown read-only. A profile picture can be uploaded, replaced or removed there or on `/account`. The preferred name greets them on the dashboard and is passed to the assistant so it addresses them that way. Skipping is allowed; the dashboard keeps a *Finish your profile* banner.
+
+**Motion and states.** Every button that starts async work (sign in, save profile, confirm a delete, send) is a [StatefulButton](components/ui/stateful-button.tsx): idle, loading, success and error share one grid cell so the width never changes, clicks are ignored while loading without dropping focus, stale results are discarded, and state changes are announced. Dropping a card plays a pixel poof, and a burst when it lands in Done; the slime mascot on the auth pages and hero loops. All of it is rendered with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT) in the brand palette into sprite sheets in `public/sprites/`, and is skipped under `prefers-reduced-motion`.
 
 The demo pages are deliberately open because that is the trial. What they can reach is limited where the data lives, not only at the front door: Row Level Security on every table (a forged request with another user's id writes nothing), the server-side trial counter in `/api/chat`, and a second session check inside `/api/account`. Note the proxy verifies the session token's signature without a network call; the API routes call Supabase to confirm the user still exists.
 
