@@ -1,3 +1,4 @@
+import { AVATAR_BUCKET } from "@/lib/profile";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer, getServerUser } from "@/lib/supabase/server";
 
@@ -13,6 +14,16 @@ export async function DELETE() {
 
   const admin = getSupabaseAdmin();
   if (!admin) return Response.json({ error: "Account deletion is not configured." }, { status: 503 });
+
+  // Profile pictures live in storage, which does not cascade from the user row: remove them
+  // first. Best effort: a missing bucket or empty folder must not block deleting the account.
+  try {
+    const avatars = admin.storage.from(AVATAR_BUCKET);
+    const { data: files } = await avatars.list(user.id);
+    if (files?.length) await avatars.remove(files.map((f) => `${user.id}/${f.name}`));
+  } catch (error) {
+    console.error("[api/account] avatar cleanup failed:", error);
+  }
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {

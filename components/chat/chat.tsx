@@ -19,8 +19,10 @@ import { SprintHealthCard } from "@/components/chat/sprint-health-card";
 import { ToolBoundary } from "@/components/chat/tool-boundary";
 import { TrialGate, TrialModal } from "@/components/chat/trial-gate";
 import { useTrial } from "@/components/chat/use-trial";
+import { StatefulButton } from "@/components/ui/stateful-button";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/wordmark";
+import { getAssistantName } from "@/lib/assistant-profile";
 import { textOfMessage as textOf } from "@/lib/chat-history";
 import type { ChatMessage } from "@/lib/chat-tools";
 import { describeChatError, isTrialOver } from "@/lib/chat-errors";
@@ -73,7 +75,7 @@ const transport = new DefaultChatTransport({
     const today = toIso(new Date());
     return {
       ...extra,
-      context: buildCoachContext(state, today),
+      context: buildCoachContext(state, today, getAssistantName()),
       // The same data, structured, for the tools to run over.
       snapshot: {
         today,
@@ -467,10 +469,17 @@ export function Chat({
               </span>
             </Button>
           ) : (
-            <Button type="submit" disabled={!input.trim()}>
-              <ArrowUp aria-hidden="true" />
-              <span>Send</span>
-            </Button>
+            <StatefulButton
+              type="submit"
+              disabled={!input.trim() || !online}
+              icon={<ArrowUp aria-hidden="true" />}
+              labels={{
+                idle: online ? "Send" : "Offline",
+                loading: "Sending…",
+                success: "Sent",
+                error: "Retry",
+              }}
+            />
           )}
         </form>
         )}

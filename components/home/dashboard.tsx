@@ -12,6 +12,7 @@ import { PhaseBadge } from "@/components/sprints/phase-badge";
 import { StatusDot } from "@/components/status";
 import { buttonVariants } from "@/components/ui/button";
 import { formatRange, phaseOf, toIso } from "@/lib/dates";
+import { greetingName } from "@/lib/profile";
 import {
   sprintProgress,
   STATUS_LABEL,
@@ -31,7 +32,10 @@ const shortcuts = [
 export function Dashboard() {
   const auth = useAuth();
   const data = useSprintwise();
-  const name = auth.status === "member" ? auth.email.split("@")[0] : "";
+  const member = auth.status === "member" ? auth : null;
+  const name = member ? greetingName(member.profile, member.email) : "";
+  // They skipped onboarding (or have not finished it): a gentle nudge, not a wall.
+  const incomplete = !!member && member.profile.loaded && !member.profile.preferredName;
 
   return (
     <>
@@ -40,6 +44,20 @@ export function Dashboard() {
         description="Your sprints, saved to your account."
       />
       <Container className="flex flex-col gap-5 py-5">
+        {incomplete && (
+          <aside
+            aria-label="Finish your profile"
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4"
+          >
+            <p className="flex-1 text-sm">
+              <span className="font-semibold">Finish your profile.</span> Add your name and a picture so
+              Sprintwise and the assistant can greet you properly.
+            </p>
+            <Link href="/welcome" className={buttonVariants({ size: "sm" })}>
+              Set up profile
+            </Link>
+          </aside>
+        )}
         {!data ? <Loading label="Loading your sprints…" /> : <Overview data={data} />}
 
         <section aria-labelledby="shortcuts-heading" className="flex flex-col gap-3">

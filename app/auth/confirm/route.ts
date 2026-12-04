@@ -30,7 +30,18 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
   if (error) return fail();
 
-  const response = NextResponse.redirect(new URL(next, origin));
+  // First time here? Ask who they are before anything else. If the profile cannot be read
+  // (table not created yet, say), let them straight in: signing in must never break on this.
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("onboarded_at")
+    .maybeSingle();
+  const needsOnboarding = !profileError && !profile?.onboarded_at;
+  const destination = needsOnboarding
+    ? `/welcome${next === "/" ? "" : `?next=${encodeURIComponent(next)}`}`
+    : next;
+
+  const response = NextResponse.redirect(new URL(destination, origin));
   response.cookies.delete(NEXT_COOKIE);
   return response;
 }

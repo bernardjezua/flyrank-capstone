@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { ProfileForm } from "@/components/auth/profile-form";
 import { Container } from "@/components/container";
 import { Loading } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
@@ -42,20 +43,33 @@ export function AccountPanel() {
 
   async function deleteAccount() {
     setError(null);
+    let deleted = false;
     try {
       const res = await fetch("/api/account", { method: "DELETE" });
       if (!res.ok) throw new Error(String(res.status));
       // The server ended the session; end it in this tab too, then go to the landing page.
       await getSupabaseBrowser()?.auth.signOut({ scope: "local" });
       router.replace("/");
+      deleted = true;
     } catch {
       setError("We couldn't delete your account. Try again in a moment.");
     }
+    return deleted;
   }
 
   return (
     <Container className="py-5">
       <div className="flex max-w-2xl flex-col gap-4">
+        <section
+          aria-labelledby="profile-heading"
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
+        >
+          <h2 id="profile-heading" className="text-base">
+            Profile
+          </h2>
+          {auth.profile.loaded ? <ProfileForm /> : <Loading label="Loading your profile…" />}
+        </section>
+
         <section
           aria-labelledby="signed-in-heading"
           className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:p-5"
