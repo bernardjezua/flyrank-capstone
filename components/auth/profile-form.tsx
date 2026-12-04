@@ -52,7 +52,7 @@ export function ProfileForm({
       birthdate: profile?.birthdate ?? "",
     },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty } = form.formState;
 
   if (auth.status !== "member") return null;
   const { userId, email, updateProfile } = auth;
@@ -74,6 +74,8 @@ export function ProfileForm({
   }
 
   function commit(values: ProfileFormValues) {
+    // What was just saved is the new baseline, so Save goes quiet again until the next change.
+    form.reset(values);
     updateProfile({
       loaded: true,
       onboarded: true,
@@ -178,6 +180,7 @@ export function ProfileForm({
           <StatefulButton
             type="submit"
             status={save.status}
+            disabled={save.status === "idle" && !isDirty}
             labels={{ idle: submitLabel, loading: "Saving…", success: "Saved", error: "Try again" }}
           />
           {onSkip && (
