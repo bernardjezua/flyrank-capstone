@@ -14,13 +14,14 @@ Capstone project for the FlyRank AI-assisted development track. Mobile-first (36
 
 ## What it does
 
-- **Board:** five columns (Backlog, To do, In progress, Review, Done). Move cards between columns with the arrow buttons (every control is keyboard-operable) and delete them; changes are announced to screen readers.
+- **Board:** five columns (Backlog, To do, In progress, Review, Done). Drag a card to another column (mouse, touch with a short press, or keyboard: focus the grip, Space to pick up, Left/Right to choose a column, Space to drop) or use its arrow buttons. A delete button appears at the card's top right on hover or focus and asks for confirmation. Every change is announced to screen readers.
 - **Sprints:** create sprints with a name, goal, start date and length; see progress and phase (upcoming, active, finished).
 - **Assistant (`/chat`):** a streaming chat that is briefed with your sprints and tasks. Ask it to review the sprint, plan the next one or run a retro. Asking "am I on track?" makes it call a server-side `sprintHealth` tool, which renders as a score card, not text.
-- **Settings:** turn sharing of sprint data with the assistant on or off.
+- **Accounts:** sign in or sign up with a magic link, no password. `/` is the landing page for visitors and a dashboard for signed-in users, at the same URL.
+- **Settings:** sprint length, sharing sprint data with the assistant, and reset (with confirmation).
 - **Health (`/health`):** server-side fetch of a public API that reports success or a readable error.
 
-There is no database. Sprints, tasks and chats live in the browser's `localStorage`, so there is nothing to sign in to or set up.
+**Demo mode and accounts.** Anyone can open the board, sprints, settings and assistant without an account; that data stays in the browser. The assistant gives visitors **5 free messages**, counted on the server, then asks them to sign in. Signing in moves the work to the user's account (their demo sprints carry over the first time), so it follows them across devices. Deleting a task, sprint, chat, all data or the account always asks first.
 
 ## Run it locally
 
@@ -31,11 +32,11 @@ git clone https://github.com/bernardjezua/flyrank-capstone.git
 cd flyrank-capstone
 nvm use
 npm install
-cp .env.example .env.local   # then add your Gemini key (see below)
+cp .env.example .env.local   # then add your keys (see below)
 npm run dev
 ```
 
-Open http://localhost:3000. Everything works without a key except the assistant, which answers 503 "not configured" until you add one. A free key comes from https://aistudio.google.com/apikey.
+Open http://localhost:3000. With no keys the app runs in demo-only mode: every screen works and data stays in the browser. Add a Gemini key (free at https://aistudio.google.com/apikey) for the assistant, and the Supabase values for sign-in and saved data ([setup below](#accounts-and-data-supabase)).
 
 | Task | Command |
 | --- | --- |
@@ -54,26 +55,60 @@ Copy `.env.example` to `.env.local`. Never commit real values. On Vercel, set th
 | --- | --- | --- |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | For the assistant | Server-side Gemini key for `/api/chat`. Without it the route returns 503 and the rest of the app still works. Never prefix it with `NEXT_PUBLIC_`. |
 | `HEALTHCHECK_URL` | No | Public JSON API fetched by `/health`. Defaults to this repo's GitHub API URL. |
+| `NEXT_PUBLIC_SUPABASE_URL` | For accounts | Your project URL, `https://<project-ref>.supabase.co`. The bare project ref also works. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | For accounts | Publishable key (the old "anon" key). Safe in the browser: Row Level Security protects the data. |
+| `SUPABASE_SECRET_KEY` | For accounts | Secret (service role) key. **Server only**, never `NEXT_PUBLIC_`. Counts anonymous trials and deletes accounts. |
 
-Variables are read and validated with zod in [lib/env.ts](lib/env.ts), lazily, so a bad value fails the page that needs it instead of the build.
+Without the three Supabase values there is no sign-in and no assistant limit (demo-only mode). Gemini variables are read and validated with zod in [lib/env.ts](lib/env.ts), lazily, so a bad value fails the page that needs it instead of the build. Supabase values are read in [lib/supabase/env.ts](lib/supabase/env.ts).
+
+## Accounts and data (Supabase)
+
+Do this once per Supabase project (free tier is fine). Keys: Project Settings > API.
+
+1. **Create the tables.** SQL Editor > New query, paste [supabase/migrations/20261204000000_init.sql](supabase/migrations/20261204000000_init.sql), Run. It creates `sprints`, `tasks`, `user_settings` (each with Row Level Security so a user can only touch their own rows) and the `trial_usage` table plus its atomic `consume_trial` function (reachable only with the secret key).
+2. **Set the site URL.** Authentication > URL Configuration: *Site URL* is your deployed URL (`https://sprint-wise.vercel.app`); add `http://localhost:3000` and your Vercel preview pattern (`https://*-<team>.vercel.app/**`) under *Redirect URLs*. The email link is built from the Site URL, so this must be right.
+3. **Install the email.** Authentication > Emails > Templates. Open **Magic link**, set the subject to `Your Sprintwise sign-in link`, and paste [supabase/templates/magic-link.html](supabase/templates/magic-link.html) as the body. Do the same for **Confirm signup**, which new users receive, so signing up and signing in look identical.
+4. **Mind the email limit.** Supabase's built-in mailer is for testing only (a handful of emails per hour). For real use add your own SMTP under Project Settings > Authentication > SMTP (Resend, Postmark, SES). Without it, sign-in will start failing with "too many requests" and the form says so.
+5. **Add the env vars** locally in `.env.local` and on Vercel (Production and Preview), then redeploy.
+
+![The sign-in email: Sprintwise logo, a short message, a navy "Sign in to Sprintwise" button and a plain-link fallback](docs/screenshots/magic-link-email.png)
+
+**How sign-in works.** The form calls `signInWithOtp` with the email. The email's button goes to `/auth/confirm?token_hash=…`, a route that verifies the one-time token and sets the session cookie, then sends the user to where they were going (`sw_next` cookie, validated by [lib/auth/next-path.ts](lib/auth/next-path.ts) so it can never point off-site). It uses the token hash and not a PKCE code, so the link works when opened on a different device from the one that asked. Links work once and expire in an hour.
+
+**The proxy** ([proxy.ts](proxy.ts); Next 16 renamed middleware to proxy) refreshes the session on each request and routes people:
+
+| Request | Visitor | Signed in |
+| --- | --- | --- |
+| `/` | landing page | the dashboard (a rewrite: same URL) |
+| `/home` | redirect to `/login` | redirect to `/` |
+| `/login` | sign-in form | redirect to `/` |
+| `/account` | redirect to `/login?next=/account` | account page |
+| `/api/account` | `401` | works |
+| `/board`, `/sprints`, `/chat`, `/settings` | open, demo mode (browser storage) | saved to the account |
+
+The demo pages are deliberately open because that is the trial. What they can reach is limited where the data lives, not only at the front door: Row Level Security on every table (a forged request with another user's id writes nothing), the server-side trial counter in `/api/chat`, and a second session check inside `/api/account`. Note the proxy verifies the session token's signature without a network call; the API routes call Supabase to confirm the user still exists.
 
 ## Architecture
 
 ```
 Browser                                              Server (Vercel)
 ┌───────────────────────────────┐                    ┌──────────────────────────────┐
-│ Pages (App Router, RSC shell) │                    │ POST /api/chat               │
-│  board, sprints, settings     │                    │  1. rate limit (per client)  │
-│        │                      │                    │  2. validate messages (zod)  │
-│  localStorage store           │   messages +       │  3. size caps                │
-│  (lib/sprintwise.ts)          │   briefing +       │  4. streamText -> Gemini     │
-│        │                      │   snapshot         │  5. tools: sprintHealth      │
-│  /chat: useChat ──────────────┼───────────────────▶│  6. stream UI-message parts  │
-│  renders text + tool cards    │◀───────────────────┼──────────────────────────────┘
-└───────────────────────────────┘   SSE stream
+│ Pages (App Router, RSC shell) │   every request   │ proxy.ts: session refresh,   │
+│  board, sprints, settings     │──────────────────▶│  "/" rewrite, route guards   │
+│        │                      │                    ├──────────────────────────────┤
+│  store (lib/sprintwise.ts)    │                    │ POST /api/chat               │
+│   visitor: localStorage       │   messages +       │  1. rate limit (per client)  │
+│   member:  Supabase ◀─────────┼─ RLS ─────────────┐│  2. trial gate (visitors)    │
+│        │                      │   briefing +       ││  3. validate + size caps     │
+│  /chat: useChat ──────────────┼───────────────────▶││  4. streamText -> Gemini     │
+│  renders text + tool cards    │◀───────────────────┼│  5. tools: sprintHealth      │
+└───────────────────────────────┘   SSE stream       │└──────────────────────────────┘
+                                                     ▼
+                              Supabase: Auth (magic link) · Postgres (sprints, tasks,
+                              user_settings, trial_usage), Row Level Security on
 ```
 
-- **State** lives in the browser. [lib/sprint-data.ts](lib/sprint-data.ts) holds types, zod schemas and pure helpers (importable from server components); [lib/sprintwise.ts](lib/sprintwise.ts) is the `localStorage` store read through `useSyncExternalStore`, which is null on the server and first client render so markup matches.
+- **State** goes through one store. [lib/sprint-data.ts](lib/sprint-data.ts) holds types, zod schemas and pure helpers (importable from server components); [lib/sprintwise.ts](lib/sprintwise.ts) is the store, read through `useSyncExternalStore` (null on the server and first client render so markup matches). For a visitor it persists to `localStorage`. For a signed-in user it loads from Supabase, applies every change instantly (optimistic) and writes through an ordered queue; if a write fails it reloads the saved data and shows a dismissible alert. [AuthProvider](components/auth/auth-provider.tsx) switches the store when the session changes. A first sign-in uploads the demo data so nothing is lost.
 - **The assistant's context** is built client-side by [lib/coach-context.ts](lib/coach-context.ts) (a text briefing, size-capped and sanitized) plus a structured `snapshot` for tools. Both are re-validated on the server.
 - **One config file** for the assistant, [lib/chat-config.ts](lib/chat-config.ts): model, thinking level, system prompt, input caps and rate limits.
 - **Route handler:** [app/api/chat/route.ts](app/api/chat/route.ts) uses `streamText` from the AI SDK and forwards `req.signal`, so pressing Stop aborts the upstream call.
@@ -87,6 +122,7 @@ The route is public and each call costs quota, so it is guarded in layers, cheap
 | --- | --- | --- |
 | Rate limit per client (IP) | 10 requests per minute, then `429` with `Retry-After` | [lib/rate-limit.ts](lib/rate-limit.ts) |
 | Daily budget | 500 model calls per server instance per day, then `429` | [lib/rate-limit.ts](lib/rate-limit.ts) |
+| Free trial | Visitors get 5 messages, then `401` (`trial_exhausted`). Counted in Postgres per cookie (5) and per hashed IP (15, so clearing cookies does not reset it). Fails closed (`503`) if it cannot count. Signed-in users skip it. | [lib/trial-server.ts](lib/trial-server.ts), `consume_trial` in the migration |
 | Shape validation | `safeValidateUIMessages`; bad bodies get `400` | route handler |
 | Input caps | 40 messages, 4,000 characters in the last message (`413` / `400`), briefing and snapshot size-capped | [lib/chat-config.ts](lib/chat-config.ts), [lib/coach-context.ts](lib/coach-context.ts) |
 | Output cap | 1,024 tokens per reply, at most 3 model steps | route handler |
@@ -153,7 +189,10 @@ Flow: feature branch, PR into `staging`, review on the staging URL, then `stagin
 
 ## Decisions
 
-- **No database.** The product is personal and single-user, so `localStorage` removes sign-in, hosting and privacy questions. The cost: data does not sync across devices, and the assistant has to be sent the data on each request.
+- **Demo first, accounts second.** Visitors use the real app on `localStorage` with no sign-up wall; an account adds sync across devices. The store hides which backend is active, so no screen knows the difference. The assistant is sent the user's data on each request in both modes.
+- **Magic link only, no passwords.** One field, nothing to forget or leak, and sign-up and sign-in are the same action. The cost is dependence on email delivery, which is why the README tells you to configure SMTP.
+- **Supabase with Row Level Security.** The browser talks to Postgres directly with the publishable key, and the database enforces "own rows only", so there is no hand-written CRUD API to get wrong. The service-role key is confined to two server jobs: the trial counter and account deletion.
+- **Trial counted on the server.** A counter in the browser is trivially reset, so it only drives the UI. The enforcement is in `/api/chat`, keyed by cookie and by hashed IP.
 - **Gemini through the AI SDK, not a vendor SDK.** The route started on Anthropic and moved to Google Gemini. Because model and options live in [lib/chat-config.ts](lib/chat-config.ts), the swap touched config, env and one import ([b432286](https://github.com/bernardjezua/flyrank-capstone/commit/b432286)).
 - **Structured tool output over prose.** Health scoring is computed in plain code ([lib/sprint-health.ts](lib/sprint-health.ts)), so numbers are deterministic and testable; the model only adds judgement.
 - **Mock the model in every test.** Tests are free, fast and stable, and the `?sabotage=` modes make failure states demonstrable in production.
