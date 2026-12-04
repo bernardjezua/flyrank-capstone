@@ -85,7 +85,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: mode === "signup" },
+      options: {
+        shouldCreateUser: mode === "signup",
+        // Come back to the site the person is on, not the project's Site URL (which is
+        // localhost until it is changed). Must also be listed under Redirect URLs in Supabase.
+        emailRedirectTo: `${window.location.origin}/auth/confirm`,
+      },
     });
     if (error) {
       if (mode === "signin" && isUnknownAccount(error)) setUnknown(true);

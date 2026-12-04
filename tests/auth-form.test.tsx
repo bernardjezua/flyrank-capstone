@@ -42,7 +42,7 @@ describe("auth form", () => {
 
     expect(signInWithOtp).toHaveBeenCalledWith({
       email: "sam@example.com",
-      options: { shouldCreateUser: false },
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth/confirm` },
     });
     expect(await screen.findByRole("heading", { name: "Check your email" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("sam@example.com");
@@ -74,7 +74,7 @@ describe("auth form", () => {
 
     expect(signInWithOtp).toHaveBeenCalledWith({
       email: "new@example.com",
-      options: { shouldCreateUser: true },
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/confirm` },
     });
     expect(await screen.findByRole("status")).toHaveTextContent("create your account");
   });
