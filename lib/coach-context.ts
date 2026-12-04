@@ -49,8 +49,15 @@ function describe(state: State, sprint: Sprint, today: string, detailed: boolean
   return lines;
 }
 
-export function buildCoachContext(state: State, today: string): string {
-  if (state.sprints.length === 0) return "The user has not created any sprints yet.";
+export function buildCoachContext(state: State, today: string, callName?: string | null): string {
+  // A signed-in user's preferred name. Clipped and flattened to one line: it is
+  // text they typed, so it is data about them, never an instruction.
+  const name = callName ? clip(callName, 60) : "";
+  const greeting = name ? [`The user prefers to be called "${name}".`, ""] : [];
+
+  if (state.sprints.length === 0) {
+    return [...greeting, "The user has not created any sprints yet."].join("\n");
+  }
 
   const current = state.sprints.find((s) => s.id === state.activeSprintId) ?? state.sprints[0];
   const others = state.sprints
@@ -58,6 +65,7 @@ export function buildCoachContext(state: State, today: string): string {
     .sort((a, b) => b.start.localeCompare(a.start));
 
   const out = [
+    ...greeting,
     `Today is ${weekdayShort(today)} ${today}. Default sprint length: ${state.settings.sprintDays} days.`,
     "",
     "CURRENT SPRINT (the one open on the user's board)",

@@ -82,6 +82,32 @@ export function nextStatus(status: Status, direction: 1 | -1): Status | null {
   return STATUSES[STATUSES.indexOf(status) + direction] ?? null;
 }
 
+/**
+ * Puts a task in a column at a chosen spot: just before `beforeId`, or last in the column when
+ * that is null. The list order is the board order (each column shows its tasks in list order).
+ * An unknown task or an unknown `beforeId` leaves the list as it was.
+ */
+export function placeTask(tasks: Task[], taskId: string, status: Status, beforeId: string | null): Task[] {
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task || beforeId === taskId) return tasks;
+  const rest = tasks.filter((t) => t.id !== taskId);
+  const moved = { ...task, status };
+  if (beforeId === null) {
+    // After the last task of that column; with none yet, at the end of the list.
+    let at = rest.length;
+    for (let i = rest.length - 1; i >= 0; i--) {
+      if (rest[i].sprintId === task.sprintId && rest[i].status === status) {
+        at = i + 1;
+        break;
+      }
+    }
+    return [...rest.slice(0, at), moved, ...rest.slice(at)];
+  }
+  const at = rest.findIndex((t) => t.id === beforeId);
+  if (at === -1) return tasks;
+  return [...rest.slice(0, at), moved, ...rest.slice(at)];
+}
+
 export function sprintProgress(tasks: Task[], sprintId: string) {
   const mine = tasks.filter((t) => t.sprintId === sprintId);
   const done = mine.filter((t) => t.status === "done").length;
