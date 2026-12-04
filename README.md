@@ -14,11 +14,12 @@ Capstone project for the FlyRank AI-assisted development track. Mobile-first (36
 
 ## What it does
 
-- **Board:** five columns (Backlog, To do, In progress, Review, Done). Drag a card to another column (mouse, touch with a short press, or keyboard: focus the grip, Space to pick up, Left/Right to choose a column, Space to drop). Dragging is the only way to move a card. A delete button appears at the card's top right on hover or focus and asks for confirmation. Every change is announced to screen readers.
-- **Sprints:** create sprints with a name, goal, start date and length; see progress and phase (upcoming, active, finished).
+- **Board:** five columns (Backlog, To do, In progress, Review, Done). Drag a card to another column (mouse, touch with a short press, or keyboard: focus the grip, Space to pick up, Left/Right to choose a column, Space to drop). Dragging is the only way to move a card, and it also reorders: drop a card above or below another one, in the same column or a different one (Up and Down arrows pick the place from the keyboard), and the order is saved. Edit (rename) and delete buttons appear at the card's top right on hover or focus; delete asks for confirmation. Every change is announced to screen readers.
+- **Sprints:** create, edit and delete sprints (name, goal, start date, length), including the example sprint; see progress and phase (upcoming, active, finished).
 - **Assistant (`/chat`):** a streaming chat that is briefed with your sprints and tasks. Ask it to review the sprint, plan the next one or run a retro. Asking "am I on track?" makes it call a server-side `sprintHealth` tool, which renders as a score card, not text.
 - **Accounts:** sign in or sign up with a magic link, no password. `/` is the landing page for visitors and a dashboard for signed-in users, at the same URL.
-- **Settings:** sprint length, sharing sprint data with the assistant, and reset (with confirmation).
+- **Dashboard (signed in, at `/`):** today's date, four sprint numbers, the current sprint with its day ticks and a status bar, what is in flight, other sprints, and a shortcut to the assistant.
+- **Settings:** two tabs. *Profile and account* (name, how to be called, gender, birthdate, picture, sign out, delete account) and *Preferences* (default sprint length, sharing sprint data with the assistant, reset with confirmation). Save buttons stay disabled until something changes.
 - **Health (`/health`):** server-side fetch of a public API that reports success or a readable error.
 
 **Demo mode and accounts.** Anyone can open the board, sprints, settings and assistant without an account; that data stays in the browser. The assistant gives visitors **5 free messages**, counted on the server, then asks them to sign in. Signing in moves the work to the user's account (their demo sprints carry over the first time), so it follows them across devices. Deleting a task, sprint, chat, all data or the account always asks first.
@@ -232,7 +233,17 @@ The vague round still came out accessible because CLAUDE.md steered it; what it 
 - Round 2's board page was 1448px wide at a 360px viewport: hidden text in off-screen columns escaped the scroller. Unit tests in jsdom could not see it; a real browser check did, and adding `relative` fixed it.
 - Round 2's delete returned focus to the wrong element after confirming.
 
+**What the AI got wrong in the accounts and board work, and how it was caught**
+
+- It printed a Supabase secret key into the terminal while trying to redact it (a `sed` that only masked the first line). The key was flagged and has to be rotated; secrets are now never echoed.
+- A dashboard header read `new Date()` in a client component. Unit tests and the dev server passed; only `next build` refused to prerender it ("blocking-prerender-current-time"). The date is now read through `useSyncExternalStore`.
+- Keyboard-drag end-to-end tests failed on a phone viewport: the keys were pressed before hydration, and the mouse drag ended inside dnd-kit's auto-scroll zone and dropped the card one column too far. Both were test timing and aim, not app bugs, and were fixed in the spec after reproducing with a script.
+- It hid the sign-in page footer with CSS and called it done after a screenshot that only showed the top of the page. The footer is now not rendered on those routes, checked on a production build.
+- Shell quoting across Windows, WSL and Git Bash corrupted several scripted edits (a template literal lost its backticks); edits moved to file-based scripts and the Edit tool.
+
 **Where AI was used in the shipped code**
+
+- The Supabase schema and Row Level Security, `proxy.ts`, the magic-link flow, the profile and avatar upload, the drag-and-reorder board and its tests were written with Claude Code, then run through lint, typecheck, Vitest and Playwright. The pixel mascot sheet was rendered with the pixelfx library and the dashboard pass followed the unslop skill.
 
 - Writing most components, the zod schemas, the tool and its card, and the test suites.
 - The abuse guard in [lib/rate-limit.ts](lib/rate-limit.ts) and its tests were added in the final polish pass with Claude Code, then run through lint, typecheck and the test suite.
