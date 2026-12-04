@@ -306,7 +306,7 @@ export function Chat({
         key={`reply-${messages[i - 1]?.id}`}
         className={`flex items-start gap-3 ${enter}`}
       >
-        <LogoMark variant="tile" className="mt-0.5 size-7" />
+        <LogoMark className="mt-0.5 size-7" />
         <div className="flex min-w-0 max-w-[92%] flex-col gap-3 rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 text-base leading-relaxed shadow-sm">
           <span className="sr-only">Assistant: </span>
           {text || hasTool ? (
@@ -336,7 +336,7 @@ export function Chat({
   if (awaitingFirstToken && last?.role === "user") {
     items.push(
       <li key={`reply-${last.id}`} className="flex items-start gap-3">
-        <LogoMark variant="tile" className="mt-0.5 size-7" />
+        <LogoMark className="mt-0.5 size-7" />
         <div className="rounded-2xl rounded-tl-md border border-hairline bg-card px-4 py-3 shadow-sm">
           <span className="sr-only">The assistant is thinking</span>
           <ThinkingDots />
@@ -362,7 +362,7 @@ export function Chat({
             {messages.length === 0 ? (
               <div className="my-auto flex flex-col items-center gap-5 py-4 text-center">
                 <div className="flex flex-col items-center gap-2.5">
-                  <LogoMark variant="tile" className="size-10" />
+                  <LogoMark className="size-10" />
                   <h2 className="text-2xl">What are we planning?</h2>
                 </div>
                 <ul className="grid w-full gap-2 sm:grid-cols-2">

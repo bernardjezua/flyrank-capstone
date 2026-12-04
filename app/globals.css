@@ -24,6 +24,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-deep: var(--deep);
+  --color-mark: var(--mark);
+  --color-mark-foreground: var(--mark-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-destructive: var(--destructive);
@@ -97,6 +99,9 @@
   --deep: #1c1650;
   /* Sky blue: the one bright call to action on dark bands, and small accents. */
   --highlight: #4cc9f0;
+  /* The logo tile (the >> mark) and the favicon. White on it is about 7.5:1. */
+  --mark: #4338ca;
+  --mark-foreground: #ffffff;
   --highlight-foreground: #141a33;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
