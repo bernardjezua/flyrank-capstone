@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { HeaderAuth } from "@/components/auth/header-auth";
 import { MobileNav, MobileNavFallback } from "@/components/mobile-nav";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
-import { buttonVariants } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 
 /**
@@ -23,12 +23,7 @@ export function SiteHeader() {
           <Suspense fallback={<SiteNavFallback />}>
             <SiteNav />
           </Suspense>
-          <Link
-            href="/chat"
-            className={buttonVariants({ variant: "highlight", size: "sm" })}
-          >
-            Try the demo
-          </Link>
+          <HeaderAuth />
         </div>
 
         <div className="md:hidden">

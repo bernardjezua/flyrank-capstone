@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!--
+  Sprintwise sign-in email. Paste this into BOTH of these Supabase templates
+  (Authentication > Emails): "Magic link" (returning users) and "Confirm sign up"
+  (new users). One email, so signing in and signing up feel the same.
+
+  Subject for both:  Your Sprintwise sign-in link
+
+  Mail clients ignore CSS variables and external stylesheets, so the brand colors are
+  written inline here. They mirror the tokens in app/globals.css:
+    navy #2c3a73 (primary) · sky #4cc9f0 (highlight) · ink #141a33 · muted #4a5272
+    page #edf0f7 · card #f8f9fd · hairline #d2d9ec
+
+  The link goes straight to our /auth/confirm route with the one-time token hash, so
+  it works even when it is opened on a different device than the one that asked.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Your Sprintwise sign-in link</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#edf0f7;-webkit-text-size-adjust:100%;">
+    <!-- Preview text shown next to the subject in the inbox. -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#edf0f7;">
+      Tap to sign in to Sprintwise. This link works once and expires in an hour.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#edf0f7;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+            <!-- Brand -->
+            <tr>
+              <td align="center" style="padding:0 0 20px 0;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="padding-right:10px;vertical-align:middle;">
+                      <img src="{{ .SiteURL }}/email-logo.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:10px;" />
+                    </td>
+                    <td style="vertical-align:middle;font-family:'Trebuchet MS',Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;color:#141a33;letter-spacing:-0.3px;">
+                      Sprintwise
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Card -->
+            <tr>
+              <td style="background-color:#f8f9fd;border:1px solid #d2d9ec;border-radius:20px;overflow:hidden;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="height:6px;line-height:6px;font-size:0;background-color:#4cc9f0;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:32px 28px 8px 28px;font-family:'Trebuchet MS',Helvetica,Arial,sans-serif;">
+                      <h1 style="margin:0 0 12px 0;font-size:26px;line-height:1.25;font-weight:700;color:#141a33;">
+                        Your sign-in link
+                      </h1>
+                      <p style="margin:0 0 8px 0;font-size:16px;line-height:1.6;color:#141a33;">
+                        Tap the button to sign in to Sprintwise. If you are new here, this also creates your account.
+                        There is no password to remember.
+                      </p>
+                    </td>
+                  </tr>
+
+                  <!-- Button -->
+                  <tr>
+                    <td align="center" style="padding:20px 28px 8px 28px;">
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td align="center" bgcolor="#2c3a73" style="background-color:#2c3a73;border-radius:999px;">
+                            <a
+                              href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email"
+                              style="display:inline-block;padding:15px 34px;font-family:'Trebuchet MS',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;"
+                            >
+                              Sign in to Sprintwise
+                            </a>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td style="padding:20px 28px 32px 28px;font-family:'Trebuchet MS',Helvetica,Arial,sans-serif;">
+                      <p style="margin:0 0 6px 0;font-size:14px;line-height:1.6;color:#4a5272;">
+                        This link works once and expires in an hour. You can open it on any device.
+                      </p>
+                      <p style="margin:0;font-size:14px;line-height:1.6;color:#4a5272;">
+                        Button not working? Paste this address into your browser:
+                      </p>
+                      <p style="margin:6px 0 0 0;font-size:13px;line-height:1.5;word-break:break-all;">
+                        <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email" style="color:#2c3a73;text-decoration:underline;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email</a>
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td align="center" style="padding:20px 12px 0 12px;font-family:'Trebuchet MS',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#4a5272;">
+                You received this because {{ .Email }} was entered on Sprintwise. If that was not you, you can
+                safely ignore this email and nothing will happen.
+                <br /><br />
+                Sprintwise &middot; Track your sprints, rank your progress
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

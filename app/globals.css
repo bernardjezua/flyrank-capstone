@@ -210,6 +210,14 @@
   }
 }
 
+/* Error shake for StatefulButton: one 420ms nudge, never repeated. */
+@keyframes sw-shake {
+  20% { translate: -4px 0; }
+  40% { translate: 4px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 2px 0; }
+}
+
 /* ---------------------------------------------------------------- marquee
  * The "built with" logo strip. Two identical lists slide left by half their
  * width, then loop. Paused on hover. It keeps moving

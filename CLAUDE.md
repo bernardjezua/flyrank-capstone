@@ -10,6 +10,8 @@ Capstone project for the FlyRank AI-assisted development track. The app is **Spr
 - shadcn/ui (Base UI primitives, `base-nova` style) in `components/ui/`; add components with `npx shadcn@latest add <name>`
 - Light theme only (no dark mode, no theme toggle)
 - react-hook-form + zod for forms
+- Supabase (Auth with magic links, Postgres with Row Level Security) via `@supabase/ssr`; schema in `supabase/migrations/`. `proxy.ts` (Next 16's middleware) guards routes. Everything works without it in demo-only mode
+- `@dnd-kit/core` for board drag and drop; confirmations use `ConfirmDialog` from `components/ui/dialog.tsx`
 - Vitest + Testing Library (jsdom) for tests, in `tests/`
 - Web UI follows the `modern-web` skill in `.claude/skills/modern-web/`
 
@@ -39,7 +41,7 @@ Contrast: text pairs must be at least 4.5:1 and UI borders/focus ring at least 3
 ## Rules
 
 1. **Forms use react-hook-form + zod.** Define the zod schema, infer the type from it, and link inline errors to fields with `aria-describedby`.
-2. **No hardcoded hex colors.** Use tokens only. Raw color values belong in `app/globals.css` (and the static `app/icon.svg`) and nowhere else.
+2. **No hardcoded hex colors.** Use tokens only. Raw color values belong in `app/globals.css` (and the static `app/icon.svg`) and nowhere else, with one exception: `supabase/templates/*.html`, because email clients cannot use CSS variables. Keep those values in step with the tokens.
 3. **Every interactive feature works by keyboard and is announced to screen readers.** Visible focus (the global `:focus-visible` ring), correct roles and labels, and an `aria-live` message for state changes that have no other announcement.
 
 ## Conventions

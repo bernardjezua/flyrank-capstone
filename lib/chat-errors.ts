@@ -68,3 +68,8 @@ export function describeChatError(
     detail: `${cut}Something went wrong on our side. Retry in a moment.`,
   };
 }
+
+/** The server answered 401: the free trial is used up. Handled by the sign-in prompt, not a retry. */
+export function isTrialOver(error: Error): boolean {
+  return /trial_exhausted|free trial is over/i.test(error.message);
+}

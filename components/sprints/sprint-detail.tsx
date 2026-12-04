@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,9 +8,11 @@ import { useState } from "react";
 import { DayTicks } from "@/components/day-ticks";
 import { EmptyState } from "@/components/empty-state";
 import { ProgressBar } from "@/components/progress-bar";
+import { EditSprintDialog } from "@/components/sprints/edit-sprint-dialog";
 import { SprintHeader } from "@/components/sprints/sprint-header";
 import { StatusDot } from "@/components/status";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import {
   addDays,
   formatRange,
@@ -31,6 +33,7 @@ export function SprintDetail({ id }: { id: string }) {
   const data = useSprintwise();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   if (!data) return null;
 
@@ -137,42 +140,34 @@ export function SprintDetail({ id }: { id: string }) {
         </section>
 
         <section
-          aria-labelledby="danger-heading"
+          aria-labelledby="manage-heading"
           className="flex flex-col gap-3 rounded-2xl border border-hairline bg-card p-4 lg:col-span-2"
         >
-          <h3 id="danger-heading" className="text-base">
-            Delete
+          <h3 id="manage-heading" className="text-base">
+            Manage
           </h3>
-          {confirming ? (
-            <div className="flex flex-col gap-3">
-              <p role="alert">
-                Delete “{sprint.name}” and {tasks.length} tasks? No undo.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  variant="destructive"
-                  onClick={() => {
-                    actions.deleteSprint(sprint.id);
-                    router.push("/sprints");
-                  }}
-                >
-                  <Trash2 aria-hidden />
-                  Delete
-                </Button>
-                <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div>
-              <Button type="button" variant="destructive" onClick={() => setConfirming(true)}>
-                <Trash2 aria-hidden />
-                Delete sprint
-              </Button>
-            </div>
-          )}
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" variant="outline" onClick={() => setEditing(true)}>
+              <Pencil aria-hidden />
+              Edit sprint
+            </Button>
+            <Button type="button" variant="destructive" onClick={() => setConfirming(true)}>
+              <Trash2 aria-hidden />
+              Delete sprint
+            </Button>
+          </div>
+          <EditSprintDialog sprint={sprint} open={editing} onOpenChange={setEditing} />
+          <ConfirmDialog
+            open={confirming}
+            onOpenChange={setConfirming}
+            title="Delete this sprint?"
+            description={`“${sprint.name}” and its ${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} will be deleted. This can't be undone.`}
+            confirmLabel="Delete sprint"
+            onConfirm={() => {
+              actions.deleteSprint(sprint.id);
+              router.push("/sprints");
+            }}
+          />
         </section>
       </div>
       </div>

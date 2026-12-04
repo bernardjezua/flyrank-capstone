@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { Container } from "@/components/container";
 import { buttonVariants } from "@/components/ui/button";
@@ -23,7 +26,12 @@ const columns = [
   },
 ] as const;
 
+/** Sign in and get started are just the box: no footer on them. */
+const BARE_ROUTES = ["/login", "/signup"];
+
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (BARE_ROUTES.includes(pathname)) return null;
   return (
     <footer className="bg-primary text-primary-foreground [--ring:var(--highlight)]">
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
