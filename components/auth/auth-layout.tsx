@@ -41,7 +41,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const page = PAGE[mode];
   // The header is 4rem plus its border; the box sits in the middle of what is left.
   return (
-    <Container data-bare-page className="flex min-h-[calc(100dvh-4.0625rem)] items-center py-6 sm:py-10">
+    <Container className="flex min-h-[calc(100dvh-4.0625rem)] items-center py-6 sm:py-10">
       <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-card shadow-md md:grid-cols-[1fr_1fr]">
         <aside className="flex flex-col items-center gap-4 bg-primary p-5 text-center text-primary-foreground md:justify-center md:gap-6 md:p-10">
           {/* The sheet has empty margins around the slime; negative margins trim them so it can be big. */}
