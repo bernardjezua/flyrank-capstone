@@ -2,6 +2,7 @@
 
 import {
   DndContext,
+  DragOverlay,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
@@ -17,7 +18,9 @@ import {
   type Modifier,
 } from "@dnd-kit/core";
 import { GripVertical, RotateCcw } from "lucide-react";
+import { createPortal } from "react-dom";
 import {
+  useMemo,
   useState,
   type KeyboardEventHandler,
   type MouseEventHandler,
@@ -66,23 +69,21 @@ const moveBetweenColumns: KeyboardCoordinateGetter = (event, { context }) => {
 };
 
 /**
- * The card moves in place (no floating copy: the landing page animates its sections with a
- * transform, which would throw a fixed-position copy off the pointer) and is held inside the
- * columns area, so it cannot be dragged out past the edge of the demo. This is for the pointer:
- * a keyboard drag jumps straight to a column, which may be scrolled out of view on a phone. The
- * box is measured once when the drag starts, in the same frame as the card's starting rect, so
- * scrolling the page mid-drag does not move the limits. It is only set when the columns fit
- * (desktop); on a phone they scroll sideways and the scroller already clips the card.
+ * The dragged copy is a DragOverlay (as on /board) portaled to the body: the landing page animates
+ * its sections with a transform, which would throw a fixed-position copy off the pointer anywhere
+ * else. It is held inside the columns area, so it cannot be dragged out past the edge of the demo.
+ * The box is measured once when the drag starts, so scrolling the page mid-drag does not move the
+ * limits. This is for the pointer: a keyboard drag jumps straight to a column, which may be
+ * scrolled out of view on a phone.
  */
-function keepInside(box: DOMRect | null): Modifier {
+function keepInside(limits: DOMRect | null): Modifier {
   return ({ transform, draggingNodeRect, activatorEvent }) => {
-    if (!box || !draggingNodeRect || activatorEvent instanceof KeyboardEvent) return transform;
-    // A card that starts partly outside the box keeps its starting spot as the nearest allowed one.
+    if (!limits || !draggingNodeRect || activatorEvent instanceof KeyboardEvent) return transform;
     const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, Math.min(min, 0)), Math.max(max, 0));
     return {
       ...transform,
-      x: clamp(transform.x, box.left - draggingNodeRect.left, box.right - draggingNodeRect.right),
-      y: clamp(transform.y, box.top - draggingNodeRect.top, box.bottom - draggingNodeRect.bottom),
+      x: clamp(transform.x, limits.left - draggingNodeRect.left, limits.right - draggingNodeRect.right),
+      y: clamp(transform.y, limits.top - draggingNodeRect.top, limits.bottom - draggingNodeRect.bottom),
     };
   };
 }
@@ -96,7 +97,9 @@ export function LiveBoardDemo() {
   const [cards, setCards] = useState(START);
   const [announcement, setAnnouncement] = useState("");
   const [area, setArea] = useState<HTMLDivElement | null>(null);
+  const [dragging, setDragging] = useState<Card | null>(null);
   const [box, setBox] = useState<DOMRect | null>(null);
+  const modifiers = useMemo(() => [keepInside(box)], [box]);
 
   // A small movement threshold keeps clicks working; touch needs a short press so a swipe still scrolls.
   const sensors = useSensors(
@@ -109,6 +112,7 @@ export function LiveBoardDemo() {
   const percent = Math.round((done / cards.length) * 100);
 
   function onDragEnd({ active, over }: DragEndEvent) {
+    setDragging(null);
     const card = cards.find((c) => c.id === active.id);
     if (!card || !over || !isStatus(over.id) || over.id === card.status) return;
     const status = over.id;
@@ -161,9 +165,14 @@ export function LiveBoardDemo() {
       <DndContext
         sensors={sensors}
         collisionDetection={detectColumn}
-        modifiers={[keepInside(box)]}
-        onDragStart={() => setBox(area && area.scrollWidth <= area.clientWidth ? area.getBoundingClientRect() : null)}
+        modifiers={modifiers}
+        autoScroll={false}
+        onDragStart={({ active }) => {
+          setBox(area?.getBoundingClientRect() ?? null);
+          setDragging(cards.find((c) => c.id === active.id) ?? null);
+        }}
         onDragEnd={onDragEnd}
+        onDragCancel={() => setDragging(null)}
         accessibility={{
           screenReaderInstructions: {
             draggable:
@@ -190,12 +199,23 @@ export function LiveBoardDemo() {
             return (
               <DemoColumn key={status} status={status} count={inColumn.length}>
                 {inColumn.map((card) => (
-                  <DemoCard key={card.id} card={card} />
+                  <DemoCard key={card.id} card={card} isDragging={dragging?.id === card.id} />
                 ))}
               </DemoColumn>
             );
           })}
         </div>
+        {area &&
+          createPortal(
+            <DragOverlay>
+              {dragging && (
+                <div className="cursor-grabbing rounded-xl border border-border bg-card p-3 pl-9 text-sm shadow-xl">
+                  <span className="break-words">{dragging.title}</span>
+                </div>
+              )}
+            </DragOverlay>,
+            document.body,
+          )}
       </DndContext>
 
       <p role="status" aria-live="polite" className="sr-only">
@@ -226,18 +246,17 @@ function DemoColumn({ status, count, children }: { status: Status; count: number
   );
 }
 
-function DemoCard({ card }: { card: Card }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: card.id });
+function DemoCard({ card, isDragging }: { card: Card; isDragging: boolean }) {
+  const { attributes, listeners, setNodeRef } = useDraggable({ id: card.id });
   return (
     <li
       ref={setNodeRef}
-      style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
       // Mouse and touch can pick the card up from anywhere on it; the grip is the keyboard way.
       onMouseDown={listeners?.onMouseDown as MouseEventHandler | undefined}
       onTouchStart={listeners?.onTouchStart as TouchEventHandler | undefined}
       className={cn(
         "relative flex cursor-grab rounded-xl border border-hairline bg-card p-3 pl-9 text-sm shadow-sm motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-300",
-        isDragging && "z-50 cursor-grabbing shadow-xl",
+        isDragging && "opacity-40",
       )}
     >
       <button
