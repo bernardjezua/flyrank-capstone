@@ -104,7 +104,7 @@ describe("landing page", () => {
 });
 
 describe("live board demo on the landing page", () => {
-  it("lets a visitor move a card and updates the progress", async () => {
+  it("is a drag-only board: a grip on every card, no move buttons, and reset works", async () => {
     const user = userEvent.setup();
     render(<Home />);
     const board = screen.getByRole("region", { name: "Demo board columns" });
@@ -113,11 +113,12 @@ describe("live board demo on the landing page", () => {
     }
     expect(screen.getByText("2 of 7 done")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Move “Review board column spacing” to Done" }));
-    expect(screen.getByText("3 of 7 done")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Moved “Review board column spacing” to Done");
+    expect(within(board).getAllByRole("button", { name: /^Drag “/ })).toHaveLength(7);
+    expect(screen.queryByRole("button", { name: /^Move “/ })).not.toBeInTheDocument();
 
+    // Dragging needs real layout, so the move itself is covered end to end (e2e/board-drag.spec.ts).
     await user.click(screen.getByRole("button", { name: "Reset the demo" }));
+    expect(screen.getByText("Demo reset")).toBeInTheDocument();
     expect(screen.getByText("2 of 7 done")).toBeInTheDocument();
   });
 });

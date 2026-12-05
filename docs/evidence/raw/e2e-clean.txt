@@ -1,0 +1,13 @@
+
+Running 8 tests using 6 workers
+
+✓  2 [mobile-chromium] › e2e/board-drag.spec.ts:110:1 › there are no arrow buttons on the cards (3.1s)
+✓  5 [mobile-chromium] › e2e/board-drag.spec.ts:36:1 › drag a card with the keyboard: grip, Space, arrow, Space (4.0s)
+✓  1 [mobile-chromium] › e2e/board-drag.spec.ts:97:1 › reorder inside a column with the keyboard: Up and Down (4.5s)
+✓  3 [mobile-chromium] › e2e/board-drag.spec.ts:16:1 › drag a card with the mouse into another column (5.2s)
+✓  6 [mobile-chromium] › e2e/board-drag.spec.ts:76:1 › reorder inside a column with the mouse (5.3s)
+✓  4 [mobile-chromium] › e2e/board-drag.spec.ts:50:1 › the landing page demo board moves a card by keyboard drag (6.1s)
+✓  8 [mobile-chromium] › e2e/primary-flow.spec.ts:69:1 › a failed reply offers a retry that works (2.4s)
+✓  7 [mobile-chromium] › e2e/primary-flow.spec.ts:46:1 › home to a sprint health answer in the assistant (3.4s)
+
+8 passed (8.4s)

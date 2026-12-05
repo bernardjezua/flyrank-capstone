@@ -1,0 +1,158 @@
+
+ RUN  v5.1.2 /home/brtandang2/flyrank
+      Coverage enabled with v8
+
+ ✓ tests/chat.test.tsx (4 tests) 61ms
+ ✓ tests/profile.test.ts (14 tests) 28ms
+ ✓ tests/sprint-health.test.tsx (9 tests) 366ms
+   ✓ SprintHealthCard (1)
+     ✓ renders a distinct view for each state 332ms
+Not implemented: navigation to another Document
+ ✓ tests/app-shell.test.tsx (5 tests) 526ms
+ ✓ tests/sprintwise.test.ts (16 tests) 23ms
+ ✓ tests/coach-context.test.ts (8 tests) 16ms
+ ✓ tests/auth-form.test.tsx (7 tests) 1293ms
+   ✓ auth form (7)
+     ✓ validates the email and links the error to the field 450ms
+ ✓ tests/routes.test.tsx (5 tests) 695ms
+   ✓ placeholder routes (4)
+     ✓ renders one h1 for Board 427ms
+ ✓ tests/rate-limit.test.ts (4 tests) 14ms
+ ✓ tests/sprint-form.test.tsx (4 tests) 1414ms
+   ✓ new sprint form (4)
+     ✓ links an inline error to the field and clears it once fixed 787ms
+     ✓ creates the sprint and opens it 333ms
+ ✓ tests/otp-limit.test.ts (4 tests) 13ms
+stderr | tests/chat-states.test.tsx > pending, streaming and done > says so when a reply takes longer than ten seconds
+An update to Chat inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ tests/chat-history.test.ts (8 tests) 13ms
+ ✓ tests/auth.test.ts (5 tests) 10ms
+ ✓ tests/chat-states.test.tsx (10 tests) 1716ms
+   ✓ the message renderer (3)
+     ✓ renders every part type in a restored conversation 354ms
+   ✓ pending, streaming and done (5)
+     ✓ walks one reply from pending to streaming to complete 365ms
+ ✓ tests/board.test.tsx (7 tests) 1969ms
+   ✓ board (7)
+     ✓ shows the example sprint across five labelled columns 510ms
+     ✓ adds a task with a validated form and announces it 566ms
+ ✓ tests/home.test.tsx (10 tests) 1885ms
+   ✓ landing page (8)
+     ✓ has one h1 and sends the demo call to action to /chat 727ms
+ ✓ tests/chat-errors.test.tsx (7 tests) 5282ms
+   ✓ a failure mid-stream (3)
+     ✓ keeps the partial reply and offers a retry that names the message 2803ms
+     ✓ shows a dropped connection as interrupted 1146ms
+     ✓ contains a malformed tool result to one card 1312ms
+
+ Test Files  17 passed (17)
+      Tests  127 passed (127)
+   Start at  11:02:36
+   Duration  8.11s (tests 36%, environment 31%, import 18%, setup 6%, transform 6%, worker 2%)
+
+Environment  jsdom was created 17 times · 13.28s total, 31% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   57.54 |     49.2 |   56.52 |   60.52 |                   
+ components        |   82.02 |    80.35 |   78.04 |   86.07 |                   
+  container.tsx    |     100 |      100 |     100 |     100 |                   
+  day-ticks.tsx    |     100 |      100 |     100 |     100 |                   
+  empty-state.tsx  |       0 |      100 |       0 |       0 | 14-28             
+  faq.tsx          |     100 |      100 |     100 |     100 |                   
+  mobile-nav.tsx   |   96.42 |    81.81 |      90 |   95.83 | 113               
+  page-header.tsx  |     100 |       75 |     100 |     100 | 24                
+  progress-bar.tsx |     100 |      100 |     100 |     100 |                   
+  reveal.tsx       |      50 |       50 |      40 |      60 | 38-48             
+  site-footer.tsx  |   88.88 |       50 |     100 |     100 | 34                
+  site-header.tsx  |     100 |      100 |     100 |     100 |                   
+  site-nav.tsx     |   81.81 |     87.5 |   66.66 |      90 | 59                
+  sprint-sheet.tsx |     100 |      100 |     100 |     100 |                   
+  status.tsx       |      75 |      100 |      50 |      75 | 31                
+  wordmark.tsx     |     100 |      100 |     100 |     100 |                   
+ components/auth   |   30.67 |    22.06 |   24.07 |   31.94 |                   
+  ...unt-panel.tsx |       0 |        0 |       0 |       0 | 1-112             
+  auth-form.tsx    |   86.79 |    80.95 |      50 |   95.45 | 123-131           
+  auth-layout.tsx  |       0 |        0 |       0 |       0 | 9-43              
+  ...-provider.tsx |    42.5 |       16 |   41.66 |   45.94 | 66-90,108         
+  ...ar-editor.tsx |       0 |        0 |       0 |       0 | 1-103             
+  avatar.tsx       |      20 |        0 |       0 |      20 | 24-50             
+  header-auth.tsx  |      75 |     64.7 |     100 |      75 | 31-32,52          
+  profile-form.tsx |       0 |        0 |       0 |       0 | 1-169             
+  ...ome-panel.tsx |       0 |        0 |       0 |       0 | 1-45              
+ components/board  |      40 |    17.09 |   49.15 |   45.03 |                   
+  board.tsx        |   36.24 |    15.92 |   46.29 |   40.83 | ...55-265,319-345 
+  ...sk-dialog.tsx |    90.9 |       50 |      80 |    90.9 | 25                
+ components/chat   |    80.2 |    72.76 |   74.35 |   82.55 |                   
+  ...or-notice.tsx |     100 |     62.5 |     100 |     100 | 22-35             
+  ...workspace.tsx |       0 |        0 |       0 |       0 | 1-135             
+  chat.tsx         |   85.71 |    79.72 |   86.11 |   88.28 | ...04-223,327,437 
+  markdown.tsx     |   93.33 |     87.8 |     100 |   94.82 | 45-46,112         
+  ...alth-card.tsx |   95.83 |    73.68 |     100 |   95.83 | 222               
+  ...-boundary.tsx |     100 |      100 |     100 |     100 |                   
+  trial-gate.tsx   |      60 |      100 |   33.33 |      60 | 14,46             
+  use-trial.ts     |   92.85 |    66.66 |     100 |     100 | 19-21             
+ components/home   |       0 |        0 |       0 |       0 |                   
+  dashboard.tsx    |       0 |        0 |       0 |       0 | 1-272             
+ ...onents/landing |   59.25 |     62.5 |      75 |   60.86 |                   
+  count-up.tsx     |   27.58 |    41.66 |   33.33 |      32 | 24-45             
+  ...oard-demo.tsx |   95.45 |       80 |    90.9 |   94.44 | 127               
+  logo-marquee.tsx |     100 |      100 |     100 |     100 |                   
+ ...nents/settings |   60.86 |    66.66 |      50 |   60.86 |                   
+  ...ings-form.tsx |      55 |       50 |    37.5 |      55 | 25,59-61,87-159   
+  ...ings-tabs.tsx |     100 |      100 |     100 |     100 |                   
+ ...onents/sprints |      75 |    70.31 |   64.28 |   76.08 |                   
+  ...nt-dialog.tsx |   26.66 |       50 |      20 |   21.42 | 34-74             
+  phase-badge.tsx  |     100 |      100 |     100 |     100 |                   
+  ...nt-detail.tsx |   77.77 |       50 |      70 |   79.16 | 42,150-168        
+  sprint-form.tsx  |      96 |    57.14 |     100 |     100 | 36-123,160        
+  ...nt-header.tsx |   83.33 |      100 |      50 |   83.33 | 62                
+  ...t-sidebar.tsx |   64.28 |    83.33 |      40 |   69.23 | 88-101            
+  ...workspace.tsx |    90.9 |    68.75 |     100 |      90 | 28                
+ ...ents/workspace |   55.55 |       50 |      40 |   71.42 |                   
+  ...e-loading.tsx |       0 |      100 |       0 |       0 | 7                 
+  ...ace-shell.tsx |    62.5 |       50 |      50 |   83.33 | 73                
+ lib               |   60.49 |    49.23 |   61.41 |   64.04 |                   
+  ...nt-profile.ts |     100 |      100 |     100 |     100 |                   
+  chat-config.ts   |     100 |      100 |     100 |     100 |                   
+  chat-errors.ts   |     100 |      100 |     100 |     100 |                   
+  chat-history.ts  |     100 |    96.29 |     100 |     100 | 85                
+  chat-sabotage.ts |     100 |    88.88 |     100 |     100 | 17                
+  chat-store.ts    |       0 |        0 |       0 |       0 | 15-87             
+  chat-tools.ts    |     100 |     87.5 |     100 |     100 | 53                
+  coach-context.ts |    90.9 |    84.37 |   88.88 |   93.33 | 65,82-83          
+  dates.ts         |     100 |      100 |     100 |     100 |                   
+  env.ts           |      50 |        0 |       0 |      50 | 14                
+  landing.ts       |     100 |      100 |     100 |     100 |                   
+  otp-limit.ts     |    92.3 |    83.33 |     100 |     100 | 24                
+  ...ile-client.ts |       0 |        0 |       0 |       0 | 15-93             
+  profile.ts       |     100 |     86.2 |     100 |     100 | 68,87-96,111      
+  rate-limit.ts    |      75 |    68.18 |      75 |   82.75 | 55-61             
+  sprint-data.ts   |     100 |      100 |     100 |     100 |                   
+  sprint-health.ts |   87.23 |    68.75 |     100 |   91.42 | 91-92,97          
+  sprintwise.ts    |   35.74 |    11.57 |   36.92 |   41.35 | ...73-383,392-396 
+  trial-server.ts  |       0 |        0 |       0 |       0 | 15-65             
+  trial.ts         |     100 |      100 |     100 |     100 |                   
+  utils.ts         |       0 |        0 |       0 |       0 |                   
+ lib/auth          |     100 |      100 |     100 |     100 |                   
+  next-path.ts     |     100 |      100 |     100 |     100 |                   
+ lib/supabase      |   38.23 |    41.66 |      30 |   40.74 |                   
+  admin.ts         |       0 |        0 |       0 |       0 | 11-14             
+  client.ts        |      80 |       50 |     100 |     100 | 10-12             
+  env.ts           |      90 |       80 |   66.66 |    87.5 | 24                
+  server.ts        |       0 |        0 |       0 |       0 | 9-31              
+-------------------|---------|----------|---------|---------|-------------------

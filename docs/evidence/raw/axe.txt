@@ -1,0 +1,21 @@
+axe-core 4.x  |  tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice
+
+viewport              page            passes  violations  needs review
+mobile (Pixel 7)      /               45      0           0
+mobile (Pixel 7)      /sprints        41      0           0
+mobile (Pixel 7)      /sprints/new    42      0           0
+mobile (Pixel 7)      /board          43      0           0
+mobile (Pixel 7)      /chat           41      0           0
+mobile (Pixel 7)      /login          40      0           0
+mobile (Pixel 7)      /signup         40      0           0
+mobile (Pixel 7)      /health         41      0           0
+desktop (1280 wide)   /               45      0           0
+desktop (1280 wide)   /sprints        41      0           0
+desktop (1280 wide)   /sprints/new    42      0           0
+desktop (1280 wide)   /board          42      0           0
+desktop (1280 wide)   /chat           41      0           0
+desktop (1280 wide)   /login          42      0           0
+desktop (1280 wide)   /signup         42      0           0
+desktop (1280 wide)   /health         39      0           0
+
+No violations on any page.
