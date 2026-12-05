@@ -47,6 +47,24 @@ test("drag a card with the keyboard: grip, Space, arrow, Space", async ({ page }
   await expect(page.getByText("Moved “Plan the retro” to In progress")).toBeAttached();
 });
 
+test("the landing page demo board moves a card by keyboard drag", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const demo = page.getByRole("region", { name: "Demo board columns" });
+  await demo.scrollIntoViewIfNeeded();
+  await expect(page.getByText("2 of 7 done")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Move “/ })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Drag “Review board column spacing”" }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByText("Picked up “Review board column spacing”.")).toBeAttached();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("Over Done.")).toBeAttached();
+  await page.keyboard.press("Space");
+
+  await expect(page.getByText("3 of 7 done")).toBeVisible();
+  await expect(page.getByText("Moved “Review board column spacing” to Done")).toBeAttached();
+});
+
 /** Adds "Ship it" to To do, below "Plan the retro". */
 async function addShipIt(page: Page) {
   await page.getByRole("textbox", { name: "New task" }).fill("Ship it");

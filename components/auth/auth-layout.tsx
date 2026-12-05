@@ -49,7 +49,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           <SpriteFx name="slime" scale={3} className="-mx-8 -my-6 hidden max-w-none md:inline-block" />
           <div className="flex flex-col gap-1 md:gap-2">
             <p className="font-heading text-lg font-semibold md:text-2xl">Plan the sprint. Ship the sprint.</p>
-            <p className="text-sm text-primary-foreground/85">
+            <p className="text-sm text-primary-foreground">
               A calm board for one person, with an assistant that has read your tasks.
             </p>
           </div>

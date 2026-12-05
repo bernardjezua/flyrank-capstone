@@ -33,12 +33,14 @@ type Props = Omit<React.ComponentProps<typeof Button>, "children" | "aria-label"
   };
 
 // One layer per state, stacked in a single grid cell: the button is as wide as the longest label,
-// so swapping states never reflows its neighbours. Only opacity and transform animate.
+// so swapping states never reflows its neighbours. Only opacity and transform animate. Layers
+// that are not showing are also `invisible`, so checkers such as WAVE do not read their
+// transparent text as low contrast (visibility flips after the fade out, and at once on the way in).
 const layer =
-  "col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-[opacity,translate,scale] motion-reduce:translate-y-0 motion-reduce:scale-100";
-const shown = "opacity-100 translate-y-0 scale-100 duration-[260ms] ease-out";
-const hiddenAbove = "pointer-events-none opacity-0 -translate-y-2 duration-150 ease-in";
-const hiddenBelow = "pointer-events-none opacity-0 translate-y-2 duration-150 ease-in";
+  "col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-[opacity,translate,scale,visibility] motion-reduce:translate-y-0 motion-reduce:scale-100";
+const shown = "visible opacity-100 translate-y-0 scale-100 duration-[260ms] ease-out";
+const hiddenAbove = "invisible pointer-events-none opacity-0 -translate-y-2 duration-150 ease-in";
+const hiddenBelow = "invisible pointer-events-none opacity-0 translate-y-2 duration-150 ease-in";
 
 /**
  * A button that has a state for every moment of an async action: idle, loading, success, error.

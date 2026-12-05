@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/brtandang2/flyrank
+
+ ✓ tests/auth-form.test.tsx > auth form > validates the email and links the error to the field 169ms
+ ✓ tests/auth-form.test.tsx > auth form > asks the server to send the link, remembers where to go next, and confirms 83ms
+ ✓ tests/auth-form.test.tsx > auth form > explains a rate-limited send in plain words 64ms
+ ✓ tests/auth-form.test.tsx > auth form > says so when this address has used its 5 emails for the hour 54ms
+ ✓ tests/auth-form.test.tsx > auth form > sign up creates the account and says so 63ms
+ ✓ tests/board.test.tsx > board > shows the example sprint across five labelled columns 204ms
+ ✓ tests/auth-form.test.tsx > auth form > points an unknown email on sign in to get started 62ms
+ ✓ tests/auth-form.test.tsx > auth form > keeps the submit button usable after a failure 54ms
+ ✓ tests/sprint-form.test.tsx > new sprint form > links an inline error to the field and clears it once fixed 293ms
+ ✓ tests/sprint-form.test.tsx > new sprint form > rejects a goal over 200 characters and keeps the hint on the field 41ms
+ ✓ tests/board.test.tsx > board > adds a task with a validated form and announces it 196ms
+ ✓ tests/board.test.tsx > board > moves cards by dragging only: there are no move buttons 42ms
+ ✓ tests/sprint-form.test.tsx > new sprint form > creates the sprint and opens it 122ms
+ ✓ tests/sprint-form.test.tsx > new sprint form > previews the name as it is typed 65ms
+ ✓ tests/board.test.tsx > board > asks before deleting a task, and Cancel keeps it 103ms
+ ✓ tests/board.test.tsx > board > deletes a task once it is confirmed and announces it 83ms
+ ✓ tests/board.test.tsx > board > renames a task: Save is off until the title changes, and bad titles are refused 123ms
+ ✓ tests/board.test.tsx > board > gives every card a keyboard drag handle 22ms
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  11:02:33
+   Duration  2.44s (environment 34%, tests 29%, import 23%, setup 8%, transform 6%)
+

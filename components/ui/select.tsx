@@ -39,6 +39,12 @@ export function Select({
       name={name}
       value={value}
       items={options as SelectOption[]}
+      // Base UI adds a hidden input that carries the value into a form. It is skipped by screen
+      // readers, but checkers such as WAVE still look for its label, so it gets the field's label.
+      inputRef={(input) => {
+        const label = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent : null;
+        if (input && label) input.setAttribute("aria-label", label);
+      }}
       onValueChange={(next) => {
         if (typeof next === "string") onValueChange(next);
       }}

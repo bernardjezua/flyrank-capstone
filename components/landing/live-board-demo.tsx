@@ -1,16 +1,33 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  pointerWithin,
+  rectIntersection,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+  type KeyboardCoordinateGetter,
+} from "@dnd-kit/core";
+import { GripVertical, RotateCcw } from "lucide-react";
+import {
+  useState,
+  type KeyboardEventHandler,
+  type MouseEventHandler,
+  type ReactNode,
+  type TouchEventHandler,
+} from "react";
 
 import { COLUMN_TOP, StatusDot } from "@/components/status";
 import { Button } from "@/components/ui/button";
-import {
-  nextStatus,
-  STATUS_LABEL,
-  STATUSES,
-  type Status,
-} from "@/lib/sprint-data";
+import { STATUS_LABEL, STATUSES, type Status } from "@/lib/sprint-data";
 import { cn } from "@/lib/utils";
 
 type Card = { id: string; title: string; status: Status };
@@ -25,18 +42,54 @@ const START: Card[] = [
   { id: "g", title: "Wire up the chat route", status: "done" },
 ];
 
+const isStatus = (id: unknown): id is Status => STATUSES.includes(id as Status);
+
+// Only the columns are drop targets here, so a drop always means "move to this column".
+const detectColumn: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return (hits.length ? hits : rectIntersection(args)).filter((c) => isStatus(c.id));
+};
+
+// With the keyboard, Left and Right carry the card to the neighbouring column.
+const moveBetweenColumns: KeyboardCoordinateGetter = (event, { context }) => {
+  const { droppableRects, collisionRect } = context;
+  if (!collisionRect || (event.code !== "ArrowLeft" && event.code !== "ArrowRight")) return undefined;
+  event.preventDefault();
+  const centre = collisionRect.left + collisionRect.width / 2;
+  const here = STATUSES.findIndex((s) => {
+    const r = droppableRects.get(s);
+    return r && centre >= r.left && centre <= r.left + r.width;
+  });
+  const target = droppableRects.get(STATUSES[here + (event.code === "ArrowRight" ? 1 : -1)]);
+  if (!target) return undefined;
+  return { x: target.left + (target.width - collisionRect.width) / 2, y: target.top + 56 };
+};
+
 /**
  * A playable copy of the board for the landing page. State lives in this
  * component only: nothing is saved, so visitors can poke at it freely.
+ * Cards move by dragging, exactly like the real board.
  */
 export function LiveBoardDemo() {
   const [cards, setCards] = useState(START);
   const [announcement, setAnnouncement] = useState("");
+  const [dragging, setDragging] = useState<Card | null>(null);
+
+  // A small movement threshold keeps clicks working; touch needs a short press so a swipe still scrolls.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: moveBetweenColumns }),
+  );
 
   const done = cards.filter((c) => c.status === "done").length;
   const percent = Math.round((done / cards.length) * 100);
 
-  function move(card: Card, status: Status) {
+  function onDragEnd({ active, over }: DragEndEvent) {
+    setDragging(null);
+    const card = cards.find((c) => c.id === active.id);
+    if (!card || !over || !isStatus(over.id) || over.id === card.status) return;
+    const status = over.id;
     setCards((all) => all.map((c) => (c.id === card.id ? { ...c, status } : c)));
     setAnnouncement(`Moved “${card.title}” to ${STATUS_LABEL[status]}`);
   }
@@ -51,9 +104,7 @@ export function LiveBoardDemo() {
         </span>
         <span className="text-sm font-semibold">Example sprint · live demo</span>
         <span className="ml-auto flex items-center gap-3">
-          <span className="hidden text-sm text-muted-foreground sm:inline">
-            Move a card with the arrows
-          </span>
+          <span className="hidden text-sm text-muted-foreground sm:inline">Drag a card to another column</span>
           <span className="text-sm font-semibold tabular-nums">
             {done} of {cards.length} done
           </span>
@@ -85,77 +136,103 @@ export function LiveBoardDemo() {
         </span>
       </figcaption>
 
-      <div
-        role="region"
-        aria-label="Demo board columns"
-        tabIndex={0}
-        className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto p-3 sm:p-4 lg:grid lg:grid-cols-5 lg:overflow-visible"
+      <DndContext
+        sensors={sensors}
+        collisionDetection={detectColumn}
+        onDragStart={({ active }) => setDragging(cards.find((c) => c.id === active.id) ?? null)}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => setDragging(null)}
+        accessibility={{
+          screenReaderInstructions: {
+            draggable:
+              "To pick up a task, press Space. Use the left and right arrow keys to choose a column, Space to drop it, or Escape to cancel.",
+          },
+          announcements: {
+            onDragStart: ({ active }) => `Picked up “${cards.find((c) => c.id === active.id)?.title}”.`,
+            onDragOver: ({ over }) => (over && isStatus(over.id) ? `Over ${STATUS_LABEL[over.id]}.` : undefined),
+            // The status region below announces the move once, after the drop.
+            onDragEnd: () => undefined,
+            onDragCancel: () => "Move cancelled.",
+          },
+        }}
       >
-        {STATUSES.map((status) => {
-          const inColumn = cards.filter((c) => c.status === status);
-          return (
-            <div
-              key={status}
-              className={cn(
-                "flex min-h-72 w-64 shrink-0 snap-start flex-col gap-3 rounded-2xl border-t-4 bg-muted p-3 lg:w-auto",
-                COLUMN_TOP[status],
-              )}
-            >
-              <p className="flex items-center gap-2 px-1 font-semibold">
-                <StatusDot status={status} />
-                {STATUS_LABEL[status]}
-                <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">
-                  {inColumn.length}
-                </span>
-              </p>
-              <ul className="flex flex-col gap-2">
-                {inColumn.map((card) => {
-                  const prev = nextStatus(card.status, -1);
-                  const next = nextStatus(card.status, 1);
-                  return (
-                    <li
-                      key={card.id}
-                      className="flex flex-col gap-2 rounded-xl border border-hairline bg-card p-3 text-sm shadow-sm motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-300"
-                    >
-                      <span className="break-words">{card.title}</span>
-                      <span className="flex items-center gap-1">
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="icon-sm"
-                          disabled={!prev}
-                          onClick={() => prev && move(card, prev)}
-                          aria-label={
-                            prev ? `Move “${card.title}” to ${STATUS_LABEL[prev]}` : "Already first column"
-                          }
-                        >
-                          <ArrowLeft aria-hidden />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="icon-sm"
-                          disabled={!next}
-                          onClick={() => next && move(card, next)}
-                          aria-label={
-                            next ? `Move “${card.title}” to ${STATUS_LABEL[next]}` : "Already last column"
-                          }
-                        >
-                          <ArrowRight aria-hidden />
-                        </Button>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
+        <div
+          role="region"
+          aria-label="Demo board columns"
+          tabIndex={0}
+          className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto p-3 sm:p-4 lg:grid lg:grid-cols-5 lg:overflow-visible"
+        >
+          {STATUSES.map((status) => {
+            const inColumn = cards.filter((c) => c.status === status);
+            return (
+              <DemoColumn key={status} status={status} count={inColumn.length}>
+                {inColumn.map((card) => (
+                  <DemoCard key={card.id} card={card} isDragging={dragging?.id === card.id} />
+                ))}
+              </DemoColumn>
+            );
+          })}
+        </div>
+        <DragOverlay>
+          {dragging && (
+            <div className="cursor-grabbing rounded-xl border border-border bg-card p-3 pl-9 text-sm shadow-xl">
+              {dragging.title}
             </div>
-          );
-        })}
-      </div>
+          )}
+        </DragOverlay>
+      </DndContext>
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
     </figure>
+  );
+}
+
+function DemoColumn({ status, count, children }: { status: Status; count: number; children: ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: status });
+  return (
+    <div
+      ref={setNodeRef}
+      className={cn(
+        "flex min-h-72 w-64 shrink-0 snap-start flex-col gap-3 rounded-2xl border-t-4 bg-muted p-3 transition-shadow lg:w-auto",
+        COLUMN_TOP[status],
+        isOver && "ring-2 ring-ring",
+      )}
+    >
+      <p className="flex items-center gap-2 px-1 font-semibold">
+        <StatusDot status={status} />
+        {STATUS_LABEL[status]}
+        <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">{count}</span>
+      </p>
+      <ul className="flex flex-col gap-2">{children}</ul>
+    </div>
+  );
+}
+
+function DemoCard({ card, isDragging }: { card: Card; isDragging: boolean }) {
+  const { attributes, listeners, setNodeRef } = useDraggable({ id: card.id });
+  return (
+    <li
+      ref={setNodeRef}
+      // Mouse and touch can pick the card up from anywhere on it; the grip is the keyboard way.
+      onMouseDown={listeners?.onMouseDown as MouseEventHandler | undefined}
+      onTouchStart={listeners?.onTouchStart as TouchEventHandler | undefined}
+      className={cn(
+        "relative flex cursor-grab rounded-xl border border-hairline bg-card p-3 pl-9 text-sm shadow-sm motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-300",
+        isDragging && "opacity-40",
+      )}
+    >
+      <button
+        type="button"
+        {...attributes}
+        onKeyDown={listeners?.onKeyDown as KeyboardEventHandler | undefined}
+        aria-label={`Drag “${card.title}”`}
+        className="absolute top-2 left-1.5 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
+      >
+        <GripVertical aria-hidden className="size-4" />
+      </button>
+      <span className="break-words">{card.title}</span>
+    </li>
   );
 }
