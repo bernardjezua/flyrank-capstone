@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { UIMessage } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -135,7 +135,8 @@ describe("pending, streaming and done", () => {
     expect(await screen.findByRole("button", { name: /send/i })).toBeInTheDocument();
     expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false");
     expect(liveRegion()).toHaveTextContent("Response complete.");
-    expect(onPersist).toHaveBeenCalled();
+    // Saving happens in an effect after the controls return, so wait for it.
+    await waitFor(() => expect(onPersist).toHaveBeenCalled());
     expect(onPersist.mock.lastCall![0]).toHaveLength(2);
   });
 

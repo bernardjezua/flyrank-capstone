@@ -56,7 +56,8 @@ test("the landing page demo board moves a card by keyboard drag", async ({ page 
 
   await page.getByRole("button", { name: "Drag “Review board column spacing”" }).focus();
   await page.keyboard.press("Space");
-  await expect(page.getByText("Picked up “Review board column spacing”.")).toBeAttached();
+  // The live region keeps only the latest message, so wait for the one that follows the pick-up.
+  await expect(page.getByText("Over Review.")).toBeAttached();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByText("Over Done.")).toBeAttached();
   await page.keyboard.press("Space");
