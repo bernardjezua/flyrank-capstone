@@ -20,6 +20,7 @@ import {
 import { GripVertical, RotateCcw } from "lucide-react";
 import { createPortal } from "react-dom";
 import {
+  useEffect,
   useMemo,
   useState,
   type KeyboardEventHandler,
@@ -100,6 +101,20 @@ export function LiveBoardDemo() {
   const [dragging, setDragging] = useState<Card | null>(null);
   const [box, setBox] = useState<DOMRect | null>(null);
   const modifiers = useMemo(() => [keepInside(box)], [box]);
+
+  // While a card is held the page must stay put: a finger or wheel moving the page under the
+  // pointer would scroll the visitor down the page and drag the card away from where they aim.
+  // The listeners are non-passive so they can cancel the scroll; they exist only during a drag.
+  useEffect(() => {
+    if (!dragging) return;
+    const stop = (event: Event) => event.preventDefault();
+    window.addEventListener("touchmove", stop, { passive: false });
+    window.addEventListener("wheel", stop, { passive: false });
+    return () => {
+      window.removeEventListener("touchmove", stop);
+      window.removeEventListener("wheel", stop);
+    };
+  }, [dragging]);
 
   // A small movement threshold keeps clicks working; touch needs a short press so a swipe still scrolls.
   const sensors = useSensors(

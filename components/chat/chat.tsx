@@ -1,7 +1,7 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
+import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls, type UIMessage } from "ai";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Square } from "lucide-react";
 import {
@@ -17,6 +17,7 @@ import { ChatErrorNotice } from "@/components/chat/chat-error-notice";
 import { Markdown } from "@/components/chat/markdown";
 import { SprintHealthCard } from "@/components/chat/sprint-health-card";
 import { ToolBoundary } from "@/components/chat/tool-boundary";
+import { TaskChangeCard } from "@/components/chat/task-change-card";
 import { TrialGate, TrialModal } from "@/components/chat/trial-gate";
 import { useTrial } from "@/components/chat/use-trial";
 import { StatefulButton } from "@/components/ui/stateful-button";
@@ -24,16 +25,20 @@ import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/wordmark";
 import { getAssistantName } from "@/lib/assistant-profile";
 import { textOfMessage as textOf } from "@/lib/chat-history";
-import type { ChatMessage } from "@/lib/chat-tools";
+import type { ChatMessage, TaskToolPart } from "@/lib/chat-tools";
 import { describeChatError, isTrialOver } from "@/lib/chat-errors";
 import { buildCoachContext } from "@/lib/coach-context";
 import { toIso } from "@/lib/dates";
-import { getSprintwiseState, useSprintwise } from "@/lib/sprintwise";
+import { actions, getSprintwiseState, useSprintwise } from "@/lib/sprintwise";
+import { isTaskTool, runTaskTool, TaskToolError, type TaskToolInput } from "@/lib/task-tools";
 
 // How close to the bottom still counts as "at the bottom", in px.
 const PIN_THRESHOLD = 64;
 const MAX_INPUT_CHARS = 4000;
 const SLOW_MS = 10_000;
+const MAX_FOLLOW_UPS = 5;
+const SNAPSHOT_MAX_SPRINTS = 50;
+const SNAPSHOT_MAX_TASKS = 500;
 
 function hasContent(message: ChatMessage): boolean {
   return message.parts.some((p) => (p.type === "text" && p.text.length > 0) || p.type.startsWith("tool-"));
@@ -80,12 +85,18 @@ const transport = new DefaultChatTransport({
       snapshot: {
         today,
         activeSprintId: state.activeSprintId,
-        sprints: state.sprints,
-        tasks: state.tasks,
+        // The server caps both lists; send the newest sprints and a bounded task list so a
+        // large account is trimmed instead of having the whole snapshot refused.
+        sprints: state.sprints.slice(-SNAPSHOT_MAX_SPRINTS),
+        tasks: state.tasks.slice(-SNAPSHOT_MAX_TASKS),
       },
     };
   },
 });
+
+function isTaskToolPart(part: ChatMessage["parts"][number]): part is TaskToolPart {
+  return part.type.startsWith("tool-") && isTaskTool(part.type.slice("tool-".length));
+}
 
 function ThinkingDots() {
   return (
@@ -119,11 +130,45 @@ export function Chat({
   onPersist: (messages: UIMessage[]) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
-  const { messages, sendMessage, status, stop, error, regenerate, clearError } =
+  // Automatic follow-ups after a board tool, counted per question (see sendAutomaticallyWhen).
+  const followUpsRef = useRef(0);
+  const { messages, sendMessage, status, stop, error, regenerate, clearError, addToolOutput } =
     useChat<ChatMessage>({
       id,
       transport,
       messages: initialMessages as ChatMessage[],
+      // The board tools run here, on the user's data (their browser or their account), then the
+      // result goes back to the assistant so it can answer.
+      onToolCall: ({ toolCall }) => {
+        if (toolCall.dynamic || !isTaskTool(toolCall.toolName)) return;
+        const report = addToolOutput as (result: Record<string, unknown>) => void;
+        const call = { tool: toolCall.toolName, toolCallId: toolCall.toolCallId };
+        try {
+          const state = getSprintwiseState();
+          if (!state) throw new TaskToolError("Your sprints are still loading. Try again in a moment.");
+          if (!state.settings.coachContext) {
+            throw new TaskToolError("Sprint data is turned off. Turn it on in Settings so the assistant can change your board.");
+          }
+          report({ ...call, output: runTaskTool(state, toolCall.toolName, toolCall.input as TaskToolInput, actions) });
+        } catch (error) {
+          report({
+            ...call,
+            state: "output-error",
+            errorText: error instanceof TaskToolError ? error.message : "Something went wrong changing the board.",
+          });
+        }
+      },
+      // After a board tool has run, hand its result back so the assistant can answer. Only for
+      // board tools (a reply that ends on another tool is not asked again), and never more than
+      // MAX_FOLLOW_UPS times per question, so a confused model cannot loop.
+      sendAutomaticallyWhen: ({ messages }) => {
+        const message = messages.at(-1);
+        if (message?.role !== "assistant" || !lastAssistantMessageIsCompleteWithToolCalls({ messages })) return false;
+        const lastStep = message.parts.slice(message.parts.findLastIndex((p) => p.type === "step-start") + 1);
+        if (!lastStep.some(isTaskToolPart) || followUpsRef.current >= MAX_FOLLOW_UPS) return false;
+        followUpsRef.current += 1;
+        return true;
+      },
     });
 
   const [input, setInput] = useState("");
@@ -152,6 +197,9 @@ export function Chat({
   const [slowKey, setSlowKey] = useState("");
   const data = useSprintwise();
   const sharing = !!data?.settings.coachContext && data.sprints.length > 0;
+  // Members' sprints arrive from their account after a refresh. Sending before then would
+  // go out with no data at all, and the assistant would wrongly say it is turned off.
+  const loadingData = data === null;
   const last = messages.at(-1);
 
   // "Slow" means ten seconds with nothing new on screen. The key changes with every
@@ -170,6 +218,7 @@ export function Chat({
   function handleRetry() {
     if (retryingRef.current || busy) return;
     retryingRef.current = true;
+    followUpsRef.current = 0;
     setStopped(false);
     pinnedRef.current = true;
     setShowJump(false);
@@ -225,8 +274,9 @@ export function Chat({
 
   function send(text: string) {
     const trimmed = text.trim();
-    if (!trimmed || busy || trialOver) return;
+    if (!trimmed || busy || trialOver || loadingData) return;
     interactedRef.current = true;
+    followUpsRef.current = 0;
     setStopped(false);
     clearError();
     pinnedRef.current = true;
@@ -272,6 +322,9 @@ export function Chat({
       : toolPart?.type === "tool-sprintHealth" && toolPart.state === "output-error"
         ? "failed"
         : null;
+  const changingBoard = !!last?.parts.some(
+    (p) => isTaskToolPart(p) && (p.state === "input-streaming" || p.state === "input-available"),
+  );
 
   let announcement = "";
   if (trialOver) announcement = "Your free messages are used up. Sign in to continue.";
@@ -279,6 +332,7 @@ export function Chat({
   else if (slow) announcement = "Still working. This is taking longer than usual.";
   else if (status === "submitted") announcement = "The assistant is thinking.";
   else if (busy && toolState === "running") announcement = "Checking your sprint.";
+  else if (busy && changingBoard) announcement = "Updating your board.";
   else if (toolState === "failed") announcement = "The sprint check failed.";
   else if (status === "streaming") announcement = "The assistant is responding.";
   else if (stopped) announcement = "Generation stopped.";
@@ -299,7 +353,7 @@ export function Chat({
       ];
     }
     const text = textOf(message);
-    const hasTool = message.parts.some((p) => p.type === "tool-sprintHealth");
+    const hasTool = message.parts.some((p) => p.type.startsWith("tool-"));
     if (!text && !hasTool && !busy) return []; // stopped or failed before anything arrived
     return [
       <li
@@ -321,6 +375,13 @@ export function Chat({
                       part={part}
                       onRetry={busy ? undefined : handleRetry}
                     />
+                  </ToolBoundary>
+                );
+              }
+              if (isTaskToolPart(part)) {
+                return (
+                  <ToolBoundary key={part.toolCallId}>
+                    <TaskChangeCard part={part} />
                   </ToolBoundary>
                 );
               }
@@ -471,7 +532,7 @@ export function Chat({
           ) : (
             <StatefulButton
               type="submit"
-              disabled={!input.trim() || !online}
+              disabled={!input.trim() || !online || loadingData}
               icon={<ArrowUp aria-hidden="true" />}
               labels={{
                 idle: online ? "Send" : "Offline",
@@ -495,7 +556,9 @@ export function Chat({
               for unlimited chat. ·{" "}
             </>
           )}
-          {sharing ? (
+          {loadingData ? (
+            <>Loading your sprints…</>
+          ) : sharing ? (
             <>
               Using your sprint data.{" "}
               <Link href="/settings" className="underline underline-offset-2">
