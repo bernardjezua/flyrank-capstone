@@ -163,6 +163,7 @@ export function LiveBoardDemo() {
       </figcaption>
 
       <DndContext
+        id="live-board-demo"
         sensors={sensors}
         collisionDetection={detectColumn}
         modifiers={modifiers}
