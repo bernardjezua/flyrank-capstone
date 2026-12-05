@@ -68,20 +68,6 @@ export async function POST(req: Request) {
     );
   }
 
-  // Members chat freely (still rate limited). Visitors get a small free trial,
-  // counted on the server so clearing storage or calling the API directly does not help.
-  if (isAuthEnabled() && !(await getServerUser())) {
-    const trial = await consumeTrial(req);
-    if (!trial.ok) {
-      return trial.reason === "exhausted"
-        ? Response.json(
-            { error: "Your free trial is over. Sign in to keep chatting.", code: "trial_exhausted" },
-            { status: 401 },
-          )
-        : jsonError("The assistant is unavailable right now. Try again in a moment.", 503);
-    }
-  }
-
   // Validate everything that crosses the boundary: shape first, then limits.
   const rawMessages =
     typeof body === "object" && body !== null && "messages" in body
@@ -119,16 +105,35 @@ export async function POST(req: Request) {
     (n, p) => n + (p.type === "text" ? p.text.length : 0),
     0,
   );
-  if (last.role !== "user" || lastChars > CHAT_MAX_INPUT_CHARS) {
+  // Either the user just wrote, or the browser finished a board tool (add, rename, move,
+  // delete) and is handing the result back so the assistant can answer.
+  const followUp = last.role === "assistant" && last.parts.some((p) => p.type.startsWith("tool-"));
+  if ((last.role !== "user" && !followUp) || lastChars > CHAT_MAX_INPUT_CHARS) {
     return jsonError("Message is empty or too long.", 400);
   }
+
+  // Members chat freely (still rate limited). Visitors get a small free trial,
+  // counted on the server so clearing storage or calling the API directly does not help.
+  // A tool follow-up is the same turn, so it does not cost a free message.
+  if (!followUp && isAuthEnabled() && !(await getServerUser())) {
+    const trial = await consumeTrial(req);
+    if (!trial.ok) {
+      return trial.reason === "exhausted"
+        ? Response.json(
+            { error: "Your free trial is over. Sign in to keep chatting.", code: "trial_exhausted" },
+            { status: 401 },
+          )
+        : jsonError("The assistant is unavailable right now. Try again in a moment.", 503);
+    }
+  }
+
 
   const result = streamText({
     model: google(CHAT_MODEL),
     instructions: context
       ? `${CHAT_SYSTEM_PROMPT}\n\n<sprintwise-data>\n${context}\n</sprintwise-data>`
       : CHAT_SYSTEM_PROMPT,
-    messages: await convertToModelMessages(messages),
+    messages: await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true }),
     tools: createChatTools(snapshot.success ? snapshot.data : null),
     // One step to call the tool, one to answer from its result.
     stopWhen: isStepCount(3),
