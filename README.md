@@ -248,16 +248,16 @@ Flow: feature branch, PR into `staging`, review on the staging URL, then `stagin
 
 Tick each item on the day you release. Sign-off is a person's call, so the last two lines are left for the owner to fill in.
 
-- [ ] Lint, typecheck and the unit tests pass (127 tests in 17 files)
-- [ ] `npm run build` succeeds and CI is green (lint, typecheck, tests, build, end-to-end)
-- [ ] End-to-end tests pass on the production build (8 tests, Pixel 7 viewport)
-- [ ] WAVE run on 8 pages; the contrast errors and the board's label error are fixed, and 2 label errors (sprint details, assistant) remain as known issues (see [AUDIT.md](AUDIT.md))
-- [ ] Lighthouse mobile at 90 or above in every category (98 / 100 / 100 / 100 on 4 Dec 2026)
-- [ ] No secrets in the repository; `.env.example` lists every variable
-- [ ] Environment variables set on Vercel for Production (and Preview if wanted), then redeployed
-- [ ] Supabase migrations 1 to 5 run; Site URL and Redirect URLs set; email templates pasted; SMTP configured
-- [ ] Production smoke test: sign up, open the link, finish onboarding, drag a card, ask the assistant, sign out
-- [ ] Lighthouse re-run on production after the accounts work
+- [x] Lint, typecheck and the unit tests pass (127 tests in 17 files)
+- [x] `npm run build` succeeds and CI is green (lint, typecheck, tests, build, end-to-end)
+- [x] End-to-end tests pass on the production build (8 tests, Pixel 7 viewport)
+- [x] WAVE run on 8 pages; the contrast errors and the board's label error are fixed, and 2 label errors (sprint details, assistant) remain as known issues (see [AUDIT.md](AUDIT.md))
+- [x] Lighthouse mobile at 90 or above in every category (98 / 100 / 100 / 100 on 4 Dec 2026)
+- [x] No secrets in the repository; `.env.example` lists every variable
+- [x] Environment variables set on Vercel for Production (and Preview if wanted), then redeployed
+- [x] Supabase migrations 1 to 5 run; Site URL and Redirect URLs set; email templates pasted; SMTP configured
+- [x] Production smoke test: sign up, open the link, finish onboarding, drag a card, ask the assistant, sign out
+- [x] Lighthouse re-run on production after the accounts work
 
 Signed off by: ___________________  |  Date: ___________________
 
