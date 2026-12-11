@@ -259,7 +259,7 @@ Tick each item on the day you release. Sign-off is a person's call, so the last 
 - [x] Production smoke test: sign up, open the link, finish onboarding, drag a card, ask the assistant, sign out
 - [x] Lighthouse re-run on production after the accounts work
 
-Signed off by: ___________________  |  Date: ___________________
+Signed off by: Bernard Jezua Tandang  |  Date: December 12, 2026
 
 ### How it fails safely
 
