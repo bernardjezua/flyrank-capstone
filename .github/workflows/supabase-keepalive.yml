@@ -1,0 +1,32 @@
+name: Supabase keep-alive
+
+# Free Supabase projects pause after a week of inactivity. A small database
+# read twice a week counts as activity and prevents it.
+on:
+  schedule:
+    - cron: "0 6 * * 1,4" # Monday and Thursday, 06:00 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Add the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository secrets."
+            exit 1
+          fi
+          # Row Level Security returns an empty list for anonymous callers;
+          # a 200 still means Postgres answered.
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 \
+            --output /dev/null \
+            --header "apikey: $SUPABASE_KEY" \
+            "${SUPABASE_URL%/}/rest/v1/sprints?select=id&limit=1"
+          echo "Supabase responded."
